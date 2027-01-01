@@ -1,0 +1,48 @@
+# Kiwifruit Actinidin: 3D Explorer for Inhibitor Binding and Genetic Variants
+
+An interactive, reproducible bioinformatics workflow and lightweight **3Dmol.js** web explorer (`v0.1`) that investigates:
+
+1. **Conserved E-64 inhibitor binding geometry** across three experimental plant cysteine protease structures (**kiwifruit** `1AEC`, **pineapple** `6YCF`, and **papaya** `9NAE`).
+2. **Sequence-to-structure mapping of *ACT1A* genetic variants** (`S68G` vs. `P75Q`) between high-activity green kiwifruit (**Hayward**, `1AEC`) and low-activity yellow kiwifruit (**YellowA**, GenBank `GU201528`).
+
+## Key Findings (v0.1)
+
+### 1. Conserved Active-Site Contacts Across Three Species
+
+Heavy-atom minimum distances (`<= 4.0 Å`, hydrogens and waters excluded) calculated directly from experimental PDB/mmCIF coordinates:
+
+| Structure | Enzyme (Organism) | Chain | Residues | Contacts (<= 4.0 Å) | Closest Pair (Covalent Range) | Key Close Contacts |
+| :--- | :--- | :---: | :---: | :---: | :--- | :--- |
+| **`1AEC`** | Actinidin (*Actinidia chinensis*) | A | 218 | 14 | `CYS 25 SG-C2` (**1.802 Å**) | `HIS 162 ND1-O1` (2.796 Å), `GLN 19 NE2-O2` (2.907 Å) |
+| **`6YCF`** | Bromelain (*Ananas comosus*) | A | 215 | 15 | `CYS 26 SG-C2` (**1.653 Å**) | `HIS 158 ND1-O1` (2.655 Å), `GLN 20 NE2-O2` (2.722 Å) |
+| **`9NAE`** | Papain (*Carica papaya*) | A | 212 | 14 | `CYS 25 SG-C2` (**1.801 Å**) | `GLN 19 NE2-O2` (2.634 Å), `HIS 159 ND1-O1` (2.764 Å) |
+
+In the interactive viewer (`1AEC:A`), clicking **`CYS 25`** highlights the residue and draws a 3D dashed distance measurement directly between **`SG`** and **`E-64:C2` (`1.802 Å`)**.
+
+### 2. *ACT1A* Variant Mapping (`1AEC` vs. `GU201528`)
+
+Two amino acid differences appear across the aligned 218-aa mature region (exact `+126` propeptide offset from the 380-aa `GU201528` precursor):
+
+| PDB Pos (`1AEC`) | Ref AA (`1AEC`) | YellowA AA (`GU201528`) | Precursor Pos | Tested Mutation | Dist to E-64 (`1AEC`) | Dist to Cys25 (`1AEC`) | Direct Contact (<= 4 Å) |
+| :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **68** | `G` | `S` | 194 | `S68G` | **2.911 Å** | 6.036 Å | Yes |
+| **75** | `Q` | `P` | 201 | `P75Q` | **12.528 Å** | 12.908 Å | No (distal) |
+
+In published functional assays (Nieuwenhuizen et al., *Plant Physiology*, 2012), `P75Q`—despite lying far from the inhibitor—restored activity in the YellowA background, whereas active-site-proximal `S68G` alone did not.
+
+## Scientific Notes & Scope Limits
+
+- **Covalent range vs. close contact:** `is_covalent_range` flags heavy-atom pairs within `2.1 Å`. Non-covalent pairs are labeled **close heavy-atom contacts** rather than confirmed hydrogen bonds, as donor-acceptor angles have not yet been audited in `v0.1`.
+- **Reference-structure distances:** Distances reported for `S68G` (`2.911 Å`) and `P75Q` (`12.528 Å`) are measured on the `1AEC` (**Hayward**) experimental coordinates (`Gly68`, `Gln75`), not on modeled YellowA side chains.
+
+## Quickstart
+
+- Run automated sanity checks (3 passed): `PYTHONPATH=src python -m pytest -q`
+- Rebuild `web/data/bundle.json` from validated tables: `PYTHONPATH=src python export_web_bundle.py`
+- Launch the interactive 3D explorer: `cd web && python -m http.server 8000` (open `[http://127.0.0.1:8000](http://127.0.0.1:8000)`)
+
+## Planned Roadmap (v1.0)
+
+- 3x3 conserved core contact comparison table and backbone-aligned 3D compare mode.
+- Structural robustness checks: `9CKT` (X-ray papain) vs. `9NAE` (MicroED), `6YCF:A/B` intra-crystal control, and `3.5-5.0 Å` contact-threshold sensitivity sweeps from raw coordinates.
+- Local `Gln75` contact network analysis (hypothesis-generating) and *A. chinensis* mapping-population statistics in R (`PMC3252086`).

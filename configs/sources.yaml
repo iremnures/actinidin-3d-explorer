@@ -1,0 +1,25 @@
+structures:
+  - pdb_id: 1AEC
+    organism: Actinidia chinensis (Kiwifruit)
+    enzyme: Actinidin
+    ligand: E64
+    role: primary_complex
+    format: pdb
+  - pdb_id: 2ACT
+    organism: Actinidia chinensis (Kiwifruit)
+    enzyme: Actinidin
+    ligand: null
+    role: apo_reference
+    format: pdb
+  - pdb_id: 6YCF
+    organism: Ananas comosus (Pineapple)
+    enzyme: Bromelain
+    ligand: E64
+    role: ortholog_complex
+    format: pdb
+  - pdb_id: 9NAE
+    organism: Carica papaya (Papaya)
+    enzyme: Papain
+    ligand: E64
+    role: ortholog_complex
+    format: cif

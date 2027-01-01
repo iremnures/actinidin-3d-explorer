@@ -1,0 +1,4 @@
+contact_cutoff_A: 4.0
+covalent_cutoff_A: 2.1
+ignore_hydrogens: true
+ignore_waters: true

@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Actinidin 3D Explorer · E-64 & ACT1A Variants</title>
+  <script src="https://3Dmol.org/build/3Dmol-min.js"></script>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --bg-elevated: #111827;
+      --bg-card: #162033;
+      --bg-card-hover: #1d2b44;
+      --bg-glass: rgba(15, 23, 42, 0.86);
+      --border: rgba(148, 163, 184, 0.16);
+      --border-strong: rgba(148, 163, 184, 0.3);
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.14);
+      --kiwi: #4ade80;
+      --kiwi-soft: rgba(74, 222, 128, 0.14);
+      --ligand: #fb923c;
+      --ligand-soft: rgba(251, 146, 60, 0.16);
+      --rose: #f472b6;
+      --viewer-bg: #090e1a;
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    }
+
+    html[data-theme="light"] {
+      --bg: #f4f6fa;
+      --bg-elevated: #ffffff;
+      --bg-card: #ffffff;
+      --bg-card-hover: #f1f5f9;
+      --bg-glass: rgba(255, 255, 255, 0.92);
+      --border: rgba(15, 23, 42, 0.1);
+      --border-strong: rgba(15, 23, 42, 0.22);
+      --text: #0f172a;
+      --text-muted: #475569;
+      --accent: #0284c7;
+      --accent-soft: rgba(2, 132, 199, 0.1);
+      --kiwi: #15803d;
+      --kiwi-soft: rgba(21, 128, 61, 0.1);
+      --ligand: #ea580c;
+      --ligand-soft: rgba(234, 88, 12, 0.12);
+      --rose: #be185d;
+      --viewer-bg: #f8fafc;
+      --shadow: 0 10px 28px rgba(15, 23, 42, 0.08);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    .mono {
+      font-family: "JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    header {
+      height: 60px;
+      padding: 0 20px;
+      background: var(--bg-elevated);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-shrink: 0;
+    }
+
+    .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+
+    .brand-dot {
+      width: 10px; height: 10px; border-radius: 999px;
+      background: linear-gradient(135deg, var(--kiwi), var(--accent));
+      box-shadow: 0 0 12px var(--kiwi); flex-shrink: 0;
+    }
+
+    .brand h1 { font-size: 15px; font-weight: 700; letter-spacing: -0.01em; white-space: nowrap; }
+
+    .badge {
+      font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 999px;
+      background: var(--accent-soft); color: var(--accent); white-space: nowrap;
+    }
+
+    .structure-switcher {
+      display: flex; align-items: center; gap: 6px;
+      background: var(--bg); padding: 4px; border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+
+    .struct-btn {
+      border: none; background: transparent; color: var(--text-muted);
+      font-size: 12.5px; font-weight: 600; padding: 6px 12px; border-radius: 7px;
+      cursor: pointer; transition: all 0.16s ease; white-space: nowrap;
+    }
+
+    .struct-btn:hover { color: var(--text); background: var(--bg-card-hover); }
+    .struct-btn.active { background: var(--accent); color: #fff; box-shadow: 0 2px 10px rgba(56,189,248,.28); }
+
+    .theme-btn {
+      border: 1px solid var(--border); background: var(--bg-card); color: var(--text);
+      font-size: 12.5px; font-weight: 600; padding: 7px 12px; border-radius: 8px;
+      cursor: pointer; display: flex; align-items: center; gap: 6px;
+      transition: all 0.16s ease; white-space: nowrap;
+    }
+
+    .theme-btn:hover { border-color: var(--border-strong); background: var(--bg-card-hover); }
+
+    main {
+      flex: 1; display: grid;
+      grid-template-columns: minmax(0, 1.75fr) minmax(350px, 1fr);
+      min-height: 0;
+    }
+
+    .viewport-wrap {
+      position: relative; background: var(--viewer-bg);
+      border-right: 1px solid var(--border); overflow: hidden; min-height: 460px;
+    }
+
+    #viewer { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+    .toolbar-overlay {
+      position: absolute; top: 16px; left: 16px; z-index: 20;
+      display: flex; flex-wrap: wrap; gap: 8px;
+    }
+
+    .tool-btn {
+      background: var(--bg-glass); backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px); border: 1px solid var(--border);
+      color: var(--text); font-size: 12px; font-weight: 600;
+      padding: 7px 12px; border-radius: 8px; cursor: pointer;
+      box-shadow: var(--shadow); transition: all 0.15s ease;
+    }
+
+    .tool-btn:hover { border-color: var(--accent); color: var(--accent); }
+    .tool-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+    .legend-overlay {
+      position: absolute; bottom: 16px; left: 16px; right: 16px; z-index: 20;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      pointer-events: none;
+    }
+
+    .status-pill, .legend-pill {
+      pointer-events: auto; background: var(--bg-glass); backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px); border: 1px solid var(--border);
+      border-radius: 10px; padding: 8px 12px; font-size: 12px;
+      color: var(--text-muted); box-shadow: var(--shadow);
+    }
+
+    .legend-pill { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+    .legend-item { display: flex; align-items: center; gap: 6px; font-size: 11.5px; color: var(--text); }
+    .swatch { width: 9px; height: 9px; border-radius: 999px; }
+
+    aside { background: var(--bg-elevated); display: flex; flex-direction: column; min-height: 0; }
+    .sidebar-header { padding: 16px 18px 12px; border-bottom: 1px solid var(--border); }
+    .enzyme-title { font-size: 16px; font-weight: 700; margin-bottom: 2px; }
+    .enzyme-sub { font-size: 12.5px; color: var(--text-muted); margin-bottom: 12px; }
+
+    .kpi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .kpi-card {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: 10px; padding: 9px 10px;
+    }
+    .kpi-label {
+      font-size: 10px; color: var(--text-muted); text-transform: uppercase;
+      letter-spacing: 0.04em; margin-bottom: 4px;
+    }
+    .kpi-val { font-size: 14px; font-weight: 700; color: var(--text); }
+
+    .tabs {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+      padding: 10px 18px; border-bottom: 1px solid var(--border);
+    }
+
+    .tab-btn {
+      border: 1px solid var(--border); background: var(--bg); color: var(--text-muted);
+      font-size: 12.5px; font-weight: 600; padding: 8px 10px; border-radius: 8px;
+      cursor: pointer; transition: all 0.15s ease;
+    }
+    .tab-btn.active { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
+
+    .panel-body { flex: 1; overflow-y: auto; padding: 14px 18px 20px; }
+
+    .filter-row {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 8px; margin-bottom: 10px;
+    }
+    .filter-note { font-size: 11.5px; color: var(--text-muted); }
+    .chip-group { display: flex; gap: 6px; }
+    .chip-btn {
+      border: 1px solid var(--border); background: var(--bg-card); color: var(--text-muted);
+      font-size: 11.5px; font-weight: 600; padding: 4px 9px; border-radius: 999px; cursor: pointer;
+    }
+    .chip-btn.active { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
+
+    .contact-list { display: flex; flex-direction: column; gap: 8px; }
+    .contact-card {
+      width: 100%; text-align: left; background: var(--bg-card);
+      border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px;
+      cursor: pointer; transition: all 0.15s ease; color: var(--text);
+    }
+    .contact-card:hover { background: var(--bg-card-hover); border-color: var(--border-strong); transform: translateY(-1px); }
+    .contact-card.selected { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); background: var(--accent-soft); }
+
+    .contact-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 5px; }
+    .res-label { font-size: 13.5px; font-weight: 700; }
+    .dist-val { font-size: 13px; font-weight: 700; color: var(--accent); }
+    .contact-mid {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      font-size: 11.5px; color: var(--text-muted); margin-bottom: 7px;
+    }
+
+    .pill-cov {
+      font-size: 10.5px; font-weight: 700; padding: 2px 7px; border-radius: 999px;
+      background: var(--ligand-soft); color: var(--ligand);
+    }
+    .pill-close {
+      font-size: 10.5px; font-weight: 600; padding: 2px 7px; border-radius: 999px;
+      background: var(--accent-soft); color: var(--accent);
+    }
+
+    .bar-track { height: 4px; width: 100%; background: var(--border); border-radius: 999px; overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--ligand), var(--accent)); }
+
+    .info-callout {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-left: 3px solid var(--kiwi); border-radius: 8px;
+      padding: 10px 12px; font-size: 12px; line-height: 1.5;
+      color: var(--text-muted); margin-bottom: 12px;
+    }
+
+    .variant-card {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: 12px; padding: 12px 14px; margin-bottom: 10px;
+      cursor: pointer; transition: all 0.15s ease;
+    }
+    .variant-card:hover { border-color: var(--kiwi); background: var(--bg-card-hover); }
+    .variant-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+    .variant-title { font-size: 15px; font-weight: 700; }
+    .variant-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; font-size: 12px; color: var(--text-muted); }
+    .variant-kv {
+      background: var(--bg); border: 1px solid var(--border);
+      border-radius: 7px; padding: 6px 8px;
+    }
+    .variant-kv span { display: block; font-size: 10.5px; color: var(--text-muted); margin-bottom: 2px; }
+    .variant-kv strong { color: var(--text); font-size: 12.5px; }
+
+    .hidden { display: none !important; }
+
+    @media (max-width: 920px) {
+      body { height: auto; overflow: auto; }
+      main { grid-template-columns: 1fr; }
+      .viewport-wrap { height: 56vh; border-right: none; border-bottom: 1px solid var(--border); }
+      header { flex-wrap: wrap; height: auto; padding: 10px 14px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="brand-dot"></div>
+      <h1>Actinidin 3D Explorer</h1>
+      <span class="badge mono">v0.1 · E-64</span>
+    </div>
+
+    <div class="structure-switcher" id="structureSwitcher"></div>
+
+    <button class="theme-btn" id="themeToggle" type="button">
+      <span id="themeIcon">☀️</span>
+      <span id="themeLabel">Light Theme</span>
+    </button>
+  </header>
+
+  <main>
+    <section class="viewport-wrap">
+      <div class="toolbar-overlay">
+        <button class="tool-btn" id="btnZoomPocket" type="button">Active Site</button>
+        <button class="tool-btn" id="btnZoomAll" type="button">Full Protein</button>
+        <button class="tool-btn" id="btnSurface" type="button">Surface</button>
+        <button class="tool-btn" id="btnShowVariants" type="button">Highlight 68 &amp; 75</button>
+      </div>
+
+      <div id="viewer"></div>
+
+      <div class="legend-overlay">
+        <div class="status-pill mono" id="statusText">Loading experimental structure…</div>
+        <div class="legend-pill">
+          <div class="legend-item"><span class="swatch" style="background:#3b82f6"></span>Protein</div>
+          <div class="legend-item"><span class="swatch" style="background:#fb923c"></span>E-64</div>
+          <div class="legend-item"><span class="swatch" style="background:#4ade80"></span>Selected / G68</div>
+          <div class="legend-item"><span class="swatch" style="background:#f472b6"></span>Q75</div>
+          <div class="legend-item"><span class="swatch" style="background:#facc15"></span>Distance</div>
+        </div>
+      </div>
+    </section>
+
+    <aside>
+      <div class="sidebar-header">
+        <div class="enzyme-title" id="enzymeTitle">—</div>
+        <div class="enzyme-sub" id="enzymeSub">—</div>
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label">Contacts (≤ 4 Å)</div>
+            <div class="kpi-val mono" id="kpiCount">—</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Closest Pair</div>
+            <div class="kpi-val mono" id="kpiMin">—</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Covalent Range</div>
+            <div class="kpi-val mono" id="kpiCov">—</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="tabs">
+        <button class="tab-btn active" id="tabContacts" type="button">E-64 Contacts</button>
+        <button class="tab-btn" id="tabVariants" type="button">ACT1A Variants</button>
+      </div>
+
+      <div class="panel-body">
+        <div id="contactsPane">
+          <div class="filter-row">
+            <span class="filter-note">Click a contact to measure in 3D</span>
+            <div class="chip-group">
+              <button class="chip-btn active" data-cutoff="4.0" type="button">≤ 4.0 Å</button>
+              <button class="chip-btn" data-cutoff="3.0" type="button">≤ 3.0 Å</button>
+            </div>
+          </div>
+          <div class="contact-list" id="contactList"></div>
+        </div>
+
+        <div id="variantsPane" class="hidden">
+          <div class="info-callout">
+            Distances are measured on the <strong>1AEC (Hayward)</strong> reference coordinates.
+            <strong>S68G</strong> and <strong>P75Q</strong> are tested mutations in the YellowA (<code>GU201528</code>) background.
+          </div>
+          <div id="variantList"></div>
+          <button class="tool-btn" id="btnBothVariantsSidebar" style="width:100%; margin-top:4px;" type="button">
+            Show Positions 68 &amp; 75 on 1AEC
+          </button>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <script>
+    let bundle = null;
+    let viewer = null;
+    let currentKey = null;
+    let currentCutoff = 4.0;
+    let surfaceOn = false;
+    let selectedResNum = null;
+
+    const STRUCTURE_LABELS = {
+      "1AEC:A": "1AEC · Kiwifruit",
+      "6YCF:A": "6YCF · Pineapple",
+      "9NAE:A": "9NAE · Papaya",
+    };
+
+    function getTheme() {
+      return document.documentElement.getAttribute("data-theme") || "dark";
+    }
+
+    function applyTheme(theme) {
+      document.documentElement.setAttribute("data-theme", theme);
+      localStorage.setItem("actinidin-theme", theme);
+      const isDark = theme === "dark";
+      document.getElementById("themeIcon").textContent = isDark ? "☀️" : "🌙";
+      document.getElementById("themeLabel").textContent = isDark ? "Light Theme" : "Dark Theme";
+      if (viewer) {
+        viewer.setBackgroundColor(isDark ? "#090e1a" : "#f8fafc");
+        viewer.render();
+      }
+    }
+
+    function initViewer() {
+      const el = document.getElementById("viewer");
+      viewer = $3Dmol.createViewer(el, {
+        backgroundColor: getTheme() === "dark" ? "#090e1a" : "#f8fafc",
+      });
+      viewer.resize();
+      window.addEventListener("resize", () => {
+        if (viewer) {
+          viewer.resize();
+          viewer.render();
+        }
+      });
+    }
+
+    async function fetchStructureText(entry) {
+      const fmt = entry.format || (entry.pdb_id === "9NAE" ? "cif" : "pdb");
+      const candidates = [
+        `./data/structures/${entry.pdb_id}.${fmt}`,
+        `./data/${entry.pdb_id}.${fmt}`,
+        entry.structure_path ? `./${entry.structure_path}` : null,
+        entry.structure_path ? `../${entry.structure_path}` : null,
+      ].filter(Boolean);
+
+      for (const url of candidates) {
+        try {
+          const resp = await fetch(url);
+          if (resp.ok) {
+            const text = await resp.text();
+            if (text.length > 200) return { text, fmt };
+          }
+        } catch (_) {}
+      }
+      throw new Error(`${entry.pdb_id}.${fmt} not found`);
+    }
+
+    function getProteinSel(entry) {
+      const chain = entry.chain || "A";
+      const withChain = viewer.selectedAtoms({ chain: chain, hetflag: false });
+      if (withChain && withChain.length > 0) return { chain: chain, hetflag: false };
+      return { hetflag: false };
+    }
+
+    function getLigandSel(entry) {
+      const protSel = getProteinSel(entry);
+      const near = {
+        resn: "E64",
+        byres: true,
+        within: { distance: 5.5, sel: protSel },
+      };
+      const matched = viewer.selectedAtoms(near);
+      if (matched && matched.length > 0) return near;
+      return { resn: "E64" };
+    }
+
+    function applyBaseStyle(entry) {
+      viewer.removeAllLabels();
+      viewer.removeAllShapes();
+      viewer.removeAllSurfaces();
+      surfaceOn = false;
+      document.getElementById("btnSurface").classList.remove("active");
+
+      viewer.setStyle({}, {});
+      viewer.setStyle(getProteinSel(entry), {
+        cartoon: { color: "#3b82f6", opacity: 0.94 },
+      });
+      viewer.setStyle(getLigandSel(entry), {
+        stick: { colorscheme: "orangeCarbon", radius: 0.24 },
+      });
+      viewer.render();
+    }
+
+    function zoomToPocket(entry) {
+      viewer.zoomTo(getLigandSel(entry), 400);
+      viewer.render();
+    }
+
+    function findClosestLigandAtom(ligAtoms, targetAtom) {
+      let best = null;
+      let bestDist = Infinity;
+      for (const la of ligAtoms) {
+        const dx = la.x - targetAtom.x;
+        const dy = la.y - targetAtom.y;
+        const dz = la.z - targetAtom.z;
+        const d = Math.sqrt(dx * dx + dy * dy + dz * dz);
+        if (d < bestDist) {
+          bestDist = d;
+          best = la;
+        }
+      }
+      return best;
+    }
+
+    function highlightContact(contact) {
+      const entry = bundle.structures[currentKey];
+      const chain = entry.chain || "A";
+      selectedResNum = contact.res_num;
+      applyBaseStyle(entry);
+
+      const resSel = { chain: chain, resi: contact.res_num, hetflag: false };
+      viewer.addStyle(resSel, {
+        stick: { colorscheme: "greenCarbon", radius: 0.26 },
+      });
+
+      const protAtoms = viewer.selectedAtoms({
+        chain: chain, resi: contact.res_num, atom: contact.protein_atom, hetflag: false,
+      });
+      const ligAll = viewer.selectedAtoms({
+        resn: "E64", atom: contact.ligand_atom,
+      });
+
+      if (protAtoms.length > 0 && ligAll.length > 0) {
+        const pAtom = protAtoms[0];
+        const lAtom = findClosestLigandAtom(ligAll, pAtom);
+
+        viewer.addCylinder({
+          start: { x: pAtom.x, y: pAtom.y, z: pAtom.z },
+          end: { x: lAtom.x, y: lAtom.y, z: lAtom.z },
+          radius: 0.08,
+          color: "#facc15",
+          dashed: true,
+          dashLength: 0.25,
+          gapLength: 0.15,
+        });
+        viewer.addSphere({
+          center: { x: pAtom.x, y: pAtom.y, z: pAtom.z },
+          radius: 0.24,
+          color: "#4ade80",
+        });
+        viewer.addSphere({
+          center: { x: lAtom.x, y: lAtom.y, z: lAtom.z },
+          radius: 0.24,
+          color: "#fb923c",
+        });
+
+        const mid = {
+          x: (pAtom.x + lAtom.x) / 2,
+          y: (pAtom.y + lAtom.y) / 2,
+          z: (pAtom.z + lAtom.z) / 2,
+        };
+        viewer.addLabel(`${contact.min_distance_A.toFixed(3)} Å`, {
+          position: mid,
+          backgroundColor: "rgba(15, 23, 42, 0.92)",
+          fontColor: "#facc15",
+          fontSize: 12,
+          borderThickness: 1,
+          borderColor: "#facc15",
+          inFront: true,
+        });
+      }
+
+      const tag = `${contact.res_name} ${contact.res_num} (${contact.protein_atom} ↔ E-64:${contact.ligand_atom})`;
+      viewer.addLabel(
+        tag,
+        {
+          backgroundColor: "rgba(15, 23, 42, 0.9)",
+          fontColor: "#4ade80",
+          fontSize: 12,
+          borderThickness: 1,
+          borderColor: "#4ade80",
+          inFront: true,
+        },
+        resSel
+      );
+
+      viewer.zoomTo(resSel, 400);
+      viewer.render();
+      document.getElementById("statusText").textContent =
+        `${currentKey} · ${contact.res_name} ${contact.res_num}:${contact.protein_atom} ↔ E-64:${contact.ligand_atom} = ${contact.min_distance_A.toFixed(3)} Å`;
+      renderContacts();
+    }
+
+    async function showVariantsOn1AEC(focusRes = null) {
+      if (currentKey !== "1AEC:A") {
+        await loadStructure("1AEC:A");
+      }
+      const entry = bundle.structures["1AEC:A"];
+      selectedResNum = null;
+      applyBaseStyle(entry);
+
+      const sel68 = { chain: "A", resi: 68, hetflag: false };
+      const sel75 = { chain: "A", resi: 75, hetflag: false };
+
+      viewer.addStyle(sel68, {
+        stick: { color: "#4ade80", radius: 0.28 },
+        sphere: { color: "#4ade80", radius: 0.45 },
+      });
+      viewer.addStyle(sel75, {
+        stick: { color: "#f472b6", radius: 0.28 },
+        sphere: { color: "#f472b6", radius: 0.45 },
+      });
+
+      viewer.addLabel("G68 (S68G) · 2.911 Å", {
+        backgroundColor: "rgba(15, 23, 42, 0.92)",
+        fontColor: "#4ade80",
+        fontSize: 12,
+        borderThickness: 1,
+        borderColor: "#4ade80",
+        inFront: true,
+      }, sel68);
+
+      viewer.addLabel("Q75 (P75Q) · 12.528 Å", {
+        backgroundColor: "rgba(15, 23, 42, 0.92)",
+        fontColor: "#f472b6",
+        fontSize: 12,
+        borderThickness: 1,
+        borderColor: "#f472b6",
+        inFront: true,
+      }, sel75);
+
+      viewer.zoomTo(focusRes ? { chain: "A", resi: focusRes, hetflag: false } : { chain: "A", resi: [68, 75], hetflag: false }, 400);
+      viewer.render();
+      document.getElementById("statusText").textContent =
+        "1AEC:A · G68 (active site, 2.911 Å) & Q75 (distal, 12.528 Å)";
+    }
+
+    function renderContacts() {
+      const entry = bundle.structures[currentKey];
+      const list = document.getElementById("contactList");
+      list.innerHTML = "";
+
+      const filtered = entry.contacts.filter((c) => c.min_distance_A <= currentCutoff);
+      for (const c of filtered) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "contact-card" + (selectedResNum === c.res_num ? " selected" : "");
+        const pct = Math.max(8, Math.min(100, (1 - (c.min_distance_A - 1.5) / 2.7) * 100));
+        const pill = c.is_covalent_range
+          ? `<span class="pill-cov">Covalent range</span>`
+          : `<span class="pill-close">Close heavy-atom contact</span>`;
+
+        btn.innerHTML = `
+          <div class="contact-top">
+            <span class="res-label mono">${c.res_name} ${c.res_num}</span>
+            <span class="dist-val mono">${c.min_distance_A.toFixed(3)} Å</span>
+          </div>
+          <div class="contact-mid">
+            <span class="mono">${c.protein_atom} ↔ E-64:${c.ligand_atom}</span>
+            ${pill}
+          </div>
+          <div class="bar-track"><div class="bar-fill" style="width:${pct.toFixed(0)}%"></div></div>
+        `;
+        btn.addEventListener("click", () => highlightContact(c));
+        list.appendChild(btn);
+      }
+    }
+
+    function renderVariants() {
+      const wrap = document.getElementById("variantList");
+      wrap.innerHTML = "";
+      const variants = bundle.variants || [];
+
+      for (const v of variants) {
+        const label = v.tested_mutation_YellowA_to_Hayward || v.variant_label_YellowA_to_Hayward || "";
+        const refAA = v.reference_aa_1AEC || v.hayward_1AEC_aa || "?";
+        const yAA = v.yellowA_aa_GU201528 || "?";
+        const prePos = v.yellowA_precursor_pos || "?";
+        const direct = v.direct_E64_contact_4A ? "Yes (≤ 4.0 Å)" : "No (distal)";
+        const accentColor = v.pdb_res_num === 68 ? "var(--kiwi)" : "var(--rose)";
+
+        const card = document.createElement("div");
+        card.className = "variant-card";
+        card.innerHTML = `
+          <div class="variant-head">
+            <span class="variant-title mono" style="color:${accentColor}">${label}</span>
+            <span class="badge mono">PDB ${v.pdb_res_num}</span>
+          </div>
+          <div class="variant-grid">
+            <div class="variant-kv"><span>1AEC Reference</span><strong class="mono">${refAA}${v.pdb_res_num}</strong></div>
+            <div class="variant-kv"><span>YellowA (GU201528)</span><strong class="mono">${yAA}${prePos}</strong></div>
+            <div class="variant-kv"><span>Dist to E-64 (1AEC)</span><strong class="mono">${Number(v.dist_to_E64_A).toFixed(3)} Å</strong></div>
+            <div class="variant-kv"><span>Direct Contact</span><strong>${direct}</strong></div>
+          </div>
+        `;
+        card.addEventListener("click", () => showVariantsOn1AEC(v.pdb_res_num));
+        wrap.appendChild(card);
+      }
+    }
+
+    async function loadStructure(key) {
+      currentKey = key;
+      selectedResNum = null;
+      const entry = bundle.structures[key];
+
+      document.querySelectorAll(".struct-btn").forEach((b) => {
+        b.classList.toggle("active", b.dataset.key === key);
+      });
+
+      document.getElementById("enzymeTitle").textContent = `${entry.enzyme} (${entry.pdb_id}:${entry.chain})`;
+      document.getElementById("enzymeSub").textContent = `${entry.organism} · Ligand: ${entry.ligand || "E64"}`;
+      document.getElementById("kpiCount").textContent = entry.contacts.length;
+      document.getElementById("kpiMin").textContent = `${entry.contacts[0].min_distance_A.toFixed(3)} Å`;
+      const cov = entry.contacts.find((c) => c.is_covalent_range);
+      document.getElementById("kpiCov").textContent = cov ? `${cov.res_name} ${cov.res_num}` : "None";
+      document.getElementById("statusText").textContent = `Loading ${key}…`;
+
+      renderContacts();
+
+      const { text, fmt } = await fetchStructureText(entry);
+      viewer.clear();
+      viewer.addModel(text, fmt);
+      viewer.resize();
+      applyBaseStyle(entry);
+
+      const protSel = getProteinSel(entry);
+      const atomCount = viewer.selectedAtoms(protSel).length;
+      viewer.zoomTo(protSel);
+      viewer.render();
+
+      document.getElementById("statusText").textContent =
+        `${key} · ${atomCount} experimental protein atoms · ${entry.contacts.length} contacts (≤ 4.0 Å)`;
+    }
+
+    async function bootstrap() {
+      applyTheme(localStorage.getItem("actinidin-theme") || "dark");
+      initViewer();
+
+      const resp = await fetch("./data/bundle.json");
+      if (!resp.ok) throw new Error(`Could not load bundle.json (HTTP ${resp.status})`);
+      bundle = await resp.json();
+
+      const switcher = document.getElementById("structureSwitcher");
+      const keys = Object.keys(bundle.structures);
+      for (const key of keys) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "struct-btn";
+        btn.dataset.key = key;
+        btn.textContent = STRUCTURE_LABELS[key] || key;
+        btn.addEventListener("click", () => loadStructure(key));
+        switcher.appendChild(btn);
+      }
+
+      renderVariants();
+      await loadStructure(keys.includes("1AEC:A") ? "1AEC:A" : keys[0]);
+    }
+
+    document.getElementById("themeToggle").addEventListener("click", () => {
+      applyTheme(getTheme() === "dark" ? "light" : "dark");
+    });
+
+    document.getElementById("btnZoomPocket").addEventListener("click", () => {
+      if (currentKey) zoomToPocket(bundle.structures[currentKey]);
+    });
+
+    document.getElementById("btnZoomAll").addEventListener("click", () => {
+      if (!currentKey) return;
+      const entry = bundle.structures[currentKey];
+      selectedResNum = null;
+      applyBaseStyle(entry);
+      viewer.zoomTo(getProteinSel(entry), 400);
+      viewer.render();
+      renderContacts();
+    });
+
+    document.getElementById("btnSurface").addEventListener("click", () => {
+      if (!currentKey) return;
+      const entry = bundle.structures[currentKey];
+      const btn = document.getElementById("btnSurface");
+      if (surfaceOn) {
+        viewer.removeAllSurfaces();
+        surfaceOn = false;
+        btn.classList.remove("active");
+      } else {
+        viewer.addSurface(
+          $3Dmol.SurfaceType.VDW,
+          { opacity: 0.22, color: getTheme() === "dark" ? "#38bdf8" : "#64748b" },
+          getProteinSel(entry)
+        );
+        surfaceOn = true;
+        btn.classList.add("active");
+      }
+      viewer.render();
+    });
+
+    document.getElementById("btnShowVariants").addEventListener("click", () => showVariantsOn1AEC());
+    document.getElementById("btnBothVariantsSidebar").addEventListener("click", () => showVariantsOn1AEC());
+
+    document.getElementById("tabContacts").addEventListener("click", () => {
+      document.getElementById("tabContacts").classList.add("active");
+      document.getElementById("tabVariants").classList.remove("active");
+      document.getElementById("contactsPane").classList.remove("hidden");
+      document.getElementById("variantsPane").classList.add("hidden");
+    });
+
+    document.getElementById("tabVariants").addEventListener("click", () => {
+      document.getElementById("tabVariants").classList.add("active");
+      document.getElementById("tabContacts").classList.remove("active");
+      document.getElementById("variantsPane").classList.remove("hidden");
+      document.getElementById("contactsPane").classList.add("hidden");
+    });
+
+    document.querySelectorAll(".chip-btn").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        currentCutoff = Number(chip.dataset.cutoff);
+        document.querySelectorAll(".chip-btn").forEach((c) => c.classList.remove("active"));
+        chip.classList.add("active");
+        renderContacts();
+      });
+    });
+
+    bootstrap().catch((err) => {
+      document.getElementById("statusText").textContent = `Error: ${err.message}`;
+    });
+  </script>
+</body>
+</html>

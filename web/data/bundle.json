@@ -1,0 +1,397 @@
+{
+  "schema_version": 1,
+  "structures": {
+    "1AEC:A": {
+      "pdb_id": "1AEC",
+      "chain": "A",
+      "enzyme": "Actinidin",
+      "organism": "Actinidia chinensis (Kiwifruit)",
+      "contacts": [
+        {
+          "res_name": "CYS",
+          "res_num": 25,
+          "protein_atom": "SG",
+          "ligand_atom": "C2",
+          "min_distance_A": 1.802,
+          "is_covalent_range": true
+        },
+        {
+          "res_name": "HIS",
+          "res_num": 162,
+          "protein_atom": "ND1",
+          "ligand_atom": "O1",
+          "min_distance_A": 2.796,
+          "is_covalent_range": false
+        },
+        {
+          "res_name": "GLN",
+          "res_num": 19,
+          "protein_atom": "NE2",
+          "ligand_atom": "O2",
+          "min_distance_A": 2.907,
+          "is_covalent_range": false
+        },
+        {
+          "res_name": "GLY",
+          "res_num": 68,
+          "protein_atom": "O",
+          "ligand_atom": "N2",
+          "min_distance_A": 2.911,
+          "is_covalent_range": false
+        },
+        {
+          "res_name": "ASP",
+          "res_num": 161,
+          "protein_atom": "O",
+          "ligand_atom": "N1",
+          "min_distance_A": 3.148,
+          "is_covalent_range": false
+        },
+        {
+          "res_name": "GLY",
+          "res_num": 23,
+          "protein_atom": "C",
+          "ligand_atom": "O2",
+          "min_distance_A": 3.174,
+          "is_covalent_range": false
+        },
+        {
+          "res_name": "TRP",
+          "res_num": 26,
+          "protein_atom": "CD1",
+          "ligand_atom": "O4",
+          "min_distance_A": 3.224,
+          "is_covalent_range": false
+        },
+        {
+          "res_name": "GLY",
+          "res_num": 67,
+          "protein_atom": "CA",
+          "ligand_atom": "O4",
+          "min_distance_A": 3.239,
+          "is_covalent_range": false
+        },
+        {
+          "res_name": "GLY",
+          "res_num": 24,
+          "protein_atom": "N",
+          "ligand_atom": "O2",
+          "min_distance_A": 3.375,
+          "is_covalent_range": false
+        },
+        {
+          "res_name": "ASN",
+          "res_num": 66,
+          "protein_atom": "O",
+          "ligand_atom": "N5",
+          "min_distance_A": 3.411,
+          "is_covalent_range": false
+        },
+        {
+          "res_name": "ASN",
+          "res_num": 61,
+          "protein_atom": "O",
+          "ligand_atom": "C15",
+          "min_distance_A": 3.444,
+          "is_covalent_range": false
+        },
+        {
+          "res_name": "ARG",
+          "res_num": 63,
+          "protein_atom": "NH1",
+          "ligand_atom": "N4",
+          "min_distance_A": 3.514,
+          "is_covalent_range": false
+        },
+        {
+          "res_name": "TYR",
+          "res_num": 69,
+          "protein_atom": "OH",
+          "ligand_atom": "C12",
+          "min_distance_A": 3.597,
+          "is_covalent_range": false
+        },
+        {
+          "res_name": "ALA",
+          "res_num": 136,
+          "protein_atom": "CB",
+          "ligand_atom": "C8",
+          "min_distance_A": 3.898,
+          "is_covalent_range": false
+        }
+      ]
+    },
+    "6YCF:A": {
+      "pdb_id": "6YCF",
+      "chain": "A",
+      "enzyme": "Bromelain",
+      "organism": "Ananas comosus (Pineapple)",
+      "contacts": [
+        {
+          "res_name": "CYS",
+          "res_num": 26,
+          "protein_atom": "SG",
+          "ligand_atom": "C2",
+          "min_distance_A": 1.653,
+          "is_covalent_range": true
+        },
+        {
+          "res_name": "HIS",
+          "res_num": 158,
+          "protein_atom": "ND1",
+          "ligand_atom": "O1",
+          "min_distance_A": 2.655,
+          "is_covalent_range": false
+        },
+        {
+          "res_name": "GLN",
+          "res_num": 20,
+          "protein_atom": "NE2",
+          "ligand_atom": "O2",
+          "min_distance_A": 2.722,
+          "is_covalent_range": false
+        },
+        {
+          "res_name": "TRP",
+          "res_num": 27,
+          "protein_atom": "CD1",
+          "ligand_atom": "O4",
+          "min_distance_A": 2.961,
+          "is_covalent_range": false
+        },
+        {
+          "res_name": "LYS",
+          "res_num": 64,
+          "protein_atom": "O",
+          "ligand_atom": "N4",
+          "min_distance_A": 3.007,
+          "is_covalent_range": false
+        },
+        {
+          "res_name": "GLY",
+          "res_num": 24,
+          "protein_atom": "C",
+          "ligand_atom": "O2",
+          "min_distance_A": 3.069,
+          "is_covalent_range": false
+        },
+        {
+          "res_name": "TRP",
+          "res_num": 67,
+          "protein_atom": "NE1",
+          "ligand_atom": "C13",
+          "min_distance_A": 3.161,
+          "is_covalent_range": false
+        },
+        {
+          "res_name": "ALA",
+          "res_num": 25,
+          "protein_atom": "N",
+          "ligand_atom": "O2",
+          "min_distance_A": 3.289,
+          "is_covalent_range": false
+        },
+        {
+          "res_name": "TYR",
+          "res_num": 61,
+          "protein_atom": "CD1",
+          "ligand_atom": "N5",
+          "min_distance_A": 3.341,
+          "is_covalent_range": false
+        },
+        {
+          "res_name": "GLY",
+          "res_num": 66,
+          "protein_atom": "N",
+          "ligand_atom": "O4",
+          "min_distance_A": 3.363,
+          "is_covalent_range": false
+        },
+        {
+          "res_name": "GLY",
+          "res_num": 65,
+          "protein_atom": "CA",
+          "ligand_atom": "O4",
+          "min_distance_A": 3.513,
+          "is_covalent_range": false
+        },
+        {
+          "res_name": "GLU",
+          "res_num": 68,
+          "protein_atom": "OE1",
+          "ligand_atom": "C9",
+          "min_distance_A": 3.529,
+          "is_covalent_range": false
+        },
+        {
+          "res_name": "ALA",
+          "res_num": 133,
+          "protein_atom": "CB",
+          "ligand_atom": "C10",
+          "min_distance_A": 3.715,
+          "is_covalent_range": false
+        },
+        {
+          "res_name": "ASN",
+          "res_num": 157,
+          "protein_atom": "O",
+          "ligand_atom": "C2",
+          "min_distance_A": 3.808,
+          "is_covalent_range": false
+        },
+        {
+          "res_name": "ALA",
+          "res_num": 159,
+          "protein_atom": "CB",
+          "ligand_atom": "C9",
+          "min_distance_A": 3.978,
+          "is_covalent_range": false
+        }
+      ]
+    },
+    "9NAE:A": {
+      "pdb_id": "9NAE",
+      "chain": "A",
+      "enzyme": "Papain",
+      "organism": "Carica papaya (Papaya)",
+      "contacts": [
+        {
+          "res_name": "CYS",
+          "res_num": 25,
+          "protein_atom": "SG",
+          "ligand_atom": "C2",
+          "min_distance_A": 1.801,
+          "is_covalent_range": true
+        },
+        {
+          "res_name": "GLN",
+          "res_num": 19,
+          "protein_atom": "NE2",
+          "ligand_atom": "O2",
+          "min_distance_A": 2.634,
+          "is_covalent_range": false
+        },
+        {
+          "res_name": "ASN",
+          "res_num": 64,
+          "protein_atom": "O",
+          "ligand_atom": "N3",
+          "min_distance_A": 2.695,
+          "is_covalent_range": false
+        },
+        {
+          "res_name": "HIS",
+          "res_num": 159,
+          "protein_atom": "ND1",
+          "ligand_atom": "O1",
+          "min_distance_A": 2.764,
+          "is_covalent_range": false
+        },
+        {
+          "res_name": "GLY",
+          "res_num": 66,
+          "protein_atom": "O",
+          "ligand_atom": "N2",
+          "min_distance_A": 2.922,
+          "is_covalent_range": false
+        },
+        {
+          "res_name": "TRP",
+          "res_num": 26,
+          "protein_atom": "CD1",
+          "ligand_atom": "O4",
+          "min_distance_A": 3.045,
+          "is_covalent_range": false
+        },
+        {
+          "res_name": "GLY",
+          "res_num": 23,
+          "protein_atom": "C",
+          "ligand_atom": "O2",
+          "min_distance_A": 3.089,
+          "is_covalent_range": false
+        },
+        {
+          "res_name": "SER",
+          "res_num": 24,
+          "protein_atom": "N",
+          "ligand_atom": "O2",
+          "min_distance_A": 3.118,
+          "is_covalent_range": false
+        },
+        {
+          "res_name": "ASP",
+          "res_num": 158,
+          "protein_atom": "O",
+          "ligand_atom": "N1",
+          "min_distance_A": 3.306,
+          "is_covalent_range": false
+        },
+        {
+          "res_name": "GLY",
+          "res_num": 65,
+          "protein_atom": "CA",
+          "ligand_atom": "O4",
+          "min_distance_A": 3.311,
+          "is_covalent_range": false
+        },
+        {
+          "res_name": "TYR",
+          "res_num": 61,
+          "protein_atom": "CD2",
+          "ligand_atom": "C14",
+          "min_distance_A": 3.395,
+          "is_covalent_range": false
+        },
+        {
+          "res_name": "VAL",
+          "res_num": 133,
+          "protein_atom": "CG1",
+          "ligand_atom": "C10",
+          "min_distance_A": 3.511,
+          "is_covalent_range": false
+        },
+        {
+          "res_name": "TYR",
+          "res_num": 67,
+          "protein_atom": "CE1",
+          "ligand_atom": "C12",
+          "min_distance_A": 3.603,
+          "is_covalent_range": false
+        },
+        {
+          "res_name": "CYS",
+          "res_num": 22,
+          "protein_atom": "O",
+          "ligand_atom": "O2",
+          "min_distance_A": 3.779,
+          "is_covalent_range": false
+        }
+      ]
+    }
+  },
+  "variants": [
+    {
+      "reference_structure_id": "1AEC:A",
+      "pdb_res_num": 68,
+      "hayward_1AEC_aa": "G",
+      "yellowA_GU201528_aa": "S",
+      "yellowA_precursor_pos": 194,
+      "variant_label_YellowA_to_Hayward": "S68G",
+      "dist_to_E64_A": 2.911,
+      "dist_to_Cys25_A": 6.036,
+      "direct_E64_contact_4A": true
+    },
+    {
+      "reference_structure_id": "1AEC:A",
+      "pdb_res_num": 75,
+      "hayward_1AEC_aa": "Q",
+      "yellowA_GU201528_aa": "P",
+      "yellowA_precursor_pos": 201,
+      "variant_label_YellowA_to_Hayward": "P75Q",
+      "dist_to_E64_A": 12.528,
+      "dist_to_Cys25_A": 12.908,
+      "direct_E64_contact_4A": false
+    }
+  ]
+}
