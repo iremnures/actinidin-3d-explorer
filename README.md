@@ -1,6 +1,6 @@
 # Kiwifruit Actinidin: 3D Explorer for Inhibitor Binding and Genetic Variants
 
-[docs/screenshots/demo_1aec_cys25.png]
+![Cys25–E‑64 contact in the Actinidin 3D Explorer](docs/screenshots/demo_1aec_cys25.png)
 
 An interactive, reproducible bioinformatics workflow and lightweight **3Dmol.js** web explorer (`v0.1`) that investigates:
 
