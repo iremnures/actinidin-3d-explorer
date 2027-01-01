@@ -1,5 +1,7 @@
 # Kiwifruit Actinidin: 3D Explorer for Inhibitor Binding and Genetic Variants
 
+[docs/screenshots/demo_1aec_cys25.png]
+
 An interactive, reproducible bioinformatics workflow and lightweight **3Dmol.js** web explorer (`v0.1`) that investigates:
 
 1. **Conserved E-64 inhibitor binding geometry** across three experimental plant cysteine protease structures (**kiwifruit** `1AEC`, **pineapple** `6YCF`, and **papaya** `9NAE`).
