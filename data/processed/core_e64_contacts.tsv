@@ -1,0 +1,10 @@
+core_role	atom_pair	pdb_id	chain	enzyme	organism	res_name	res_num	residue_label	protein_atom	ligand_atom	min_distance_A	delta_vs_1AEC_A	is_covalent_range	interaction_type
+catalytic_cys_covalent	Cys:SG-C2	1AEC	A	Actinidin	Actinidia chinensis (Kiwifruit)	CYS	25	CYS25	SG	C2	1.802	0.0	True	covalent_range_contact
+catalytic_cys_covalent	Cys:SG-C2	6YCF	A	Bromelain	Ananas comosus (Pineapple)	CYS	26	CYS26	SG	C2	1.653	-0.149	True	covalent_range_contact
+catalytic_cys_covalent	Cys:SG-C2	9NAE	A	Papain	Carica papaya (Papaya)	CYS	25	CYS25	SG	C2	1.801	-0.001	True	covalent_range_contact
+catalytic_his_dyad	His:ND1-O1	1AEC	A	Actinidin	Actinidia chinensis (Kiwifruit)	HIS	162	HIS162	ND1	O1	2.796	0.0	False	close_heavy_atom_contact
+catalytic_his_dyad	His:ND1-O1	6YCF	A	Bromelain	Ananas comosus (Pineapple)	HIS	158	HIS158	ND1	O1	2.655	-0.141	False	close_heavy_atom_contact
+catalytic_his_dyad	His:ND1-O1	9NAE	A	Papain	Carica papaya (Papaya)	HIS	159	HIS159	ND1	O1	2.764	-0.032	False	close_heavy_atom_contact
+oxyanion_hole_gln	Gln:NE2-O2	1AEC	A	Actinidin	Actinidia chinensis (Kiwifruit)	GLN	19	GLN19	NE2	O2	2.907	0.0	False	close_heavy_atom_contact
+oxyanion_hole_gln	Gln:NE2-O2	6YCF	A	Bromelain	Ananas comosus (Pineapple)	GLN	20	GLN20	NE2	O2	2.722	-0.185	False	close_heavy_atom_contact
+oxyanion_hole_gln	Gln:NE2-O2	9NAE	A	Papain	Carica papaya (Papaya)	GLN	19	GLN19	NE2	O2	2.634	-0.273	False	close_heavy_atom_contact

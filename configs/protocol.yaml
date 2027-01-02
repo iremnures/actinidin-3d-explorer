@@ -2,3 +2,22 @@ contact_cutoff_A: 4.0
 covalent_cutoff_A: 2.1
 ignore_hydrogens: true
 ignore_waters: true
+core_contact_motifs:
+  - core_role: catalytic_cys_covalent
+    atom_pair: Cys:SG-C2
+    res_name: CYS
+    protein_atom: SG
+    ligand_atom: C2
+    expected_covalent: true
+  - core_role: catalytic_his_dyad
+    atom_pair: His:ND1-O1
+    res_name: HIS
+    protein_atom: ND1
+    ligand_atom: O1
+    expected_covalent: false
+  - core_role: oxyanion_hole_gln
+    atom_pair: Gln:NE2-O2
+    res_name: GLN
+    protein_atom: NE2
+    ligand_atom: O2
+    expected_covalent: false

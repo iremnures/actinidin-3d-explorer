@@ -9,7 +9,7 @@ from Bio.PDB import MMCIFParser, PDBParser
 
 
 def load_any_structure(file_path: Path):
-    """Dosya uzantisina gore PDB veya mmCIF parser secer."""
+    """Select a PDB or mmCIF parser based on file extension."""
     if file_path.suffix.lower() == ".cif":
         parser = MMCIFParser(QUIET=True)
     else:
@@ -18,7 +18,7 @@ def load_any_structure(file_path: Path):
 
 
 def extract_single_complex_contacts(file_path: Path, ligand_code: str, cutoff: float, covalent_cutoff: float):
-    """Ilk protein zincirini ve ona en yakin tek ligand kopyasini secip temaslari hesaplar."""
+    """Select the primary protein chain and its closest ligand copy, then compute heavy-atom contacts."""
     structure = load_any_structure(file_path)
     model = structure[0]
 
@@ -52,7 +52,7 @@ def extract_single_complex_contacts(file_path: Path, ligand_code: str, cutoff: f
             best_ligand = (lig_chain, lig_res, lig_atoms)
 
     if best_ligand is None:
-        raise ValueError(f"{file_path.name} icinde '{ligand_code}' bulunamadi.")
+        raise ValueError(f"Ligand '{ligand_code}' not found in {file_path.name}.")
 
     _, _, ligand_atoms = best_ligand
     rows = []
@@ -130,9 +130,9 @@ def main():
     }
     Path("data/processed/run_log.json").write_text(json.dumps(run_log, indent=2))
 
-    print("=== 3 MEYVE ENZIMI OZET KARSILASTIRMASI ===")
+    print("=== THREE FRUIT ENZYMES SUMMARY COMPARISON ===")
     print(pd.DataFrame(summaries).to_string(index=False))
-    print("\n=== HER ENZIMDE EN YAKIN 5 TEMAS ===")
+    print("\n=== CLOSEST 5 CONTACTS PER ENZYME ===")
     for enzyme, grp in combined.groupby("enzyme", sort=False):
         print(f"\n--- {enzyme} ---")
         print(grp[["pdb_id", "res_name", "res_num", "protein_atom", "ligand_atom", "min_distance_A", "is_covalent_range"]].head(5).to_string(index=False))

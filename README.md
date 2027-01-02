@@ -39,7 +39,7 @@ In published functional assays (Nieuwenhuizen et al., *Plant Physiology*, 2012),
 
 ## Quickstart
 
-- Run automated sanity checks (3 passed): `PYTHONPATH=src python -m pytest -q`
+- Run automated sanity checks (7 passed): `PYTHONPATH=src python -m pytest -q`
 - Rebuild `web/data/bundle.json` from validated tables: `PYTHONPATH=src python export_web_bundle.py`
 - Launch the interactive 3D explorer: `cd web && python -m http.server 8000` (open `[http://127.0.0.1:8000](http://127.0.0.1:8000)`)
 
