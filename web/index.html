@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Actinidin 3D Explorer · E-64 & ACT1A Variants</title>
-  <script src="https://3Dmol.org/build/3Dmol-min.js"></script>
+  <script src="./vendor/3Dmol-min.js"></script>
   <style>
     :root {
       --bg: #0b1120;
@@ -258,6 +258,50 @@
 
     .hidden { display: none !important; }
 
+    .compare-toggles {
+      display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px;
+    }
+    .compare-toggle {
+      display: inline-flex; align-items: center; gap: 6px;
+      border: 1px solid var(--border); background: var(--bg-card); color: var(--text);
+      font-size: 11.5px; font-weight: 600; padding: 6px 10px; border-radius: 8px;
+      cursor: pointer; transition: all 0.15s ease;
+    }
+    .compare-toggle.off { opacity: 0.42; }
+    .compare-section-title {
+      font-size: 11px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.05em; color: var(--text-muted); margin: 12px 0 7px;
+    }
+    .mini-table {
+      width: 100%; border-collapse: collapse; font-size: 11.5px;
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: 10px; overflow: hidden; margin-bottom: 10px;
+    }
+    .mini-table th, .mini-table td {
+      padding: 7px 8px; text-align: left; border-bottom: 1px solid var(--border);
+    }
+    .mini-table th {
+      font-size: 10px; text-transform: uppercase; letter-spacing: 0.04em;
+      color: var(--text-muted); background: var(--bg);
+    }
+    .mini-table tr:last-child td { border-bottom: none; }
+    .core-group-card {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: 10px; padding: 9px 10px; margin-bottom: 8px;
+      cursor: pointer; transition: all 0.15s ease;
+    }
+    .core-group-card:hover { border-color: var(--accent); background: var(--bg-card-hover); }
+    .core-group-head {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 6px;
+    }
+    .core-group-title { font-size: 12.5px; font-weight: 700; }
+    .core-row {
+      display: grid; grid-template-columns: 1.1fr 0.85fr 0.75fr 0.7fr;
+      gap: 6px; align-items: center; font-size: 11.5px;
+      padding: 4px 0; border-top: 1px solid var(--border);
+    }
+
     @media (max-width: 920px) {
       body { height: auto; overflow: auto; }
       main { grid-template-columns: 1fr; }
@@ -271,7 +315,7 @@
     <div class="brand">
       <div class="brand-dot"></div>
       <h1>Actinidin 3D Explorer</h1>
-      <span class="badge mono">v0.1 · E-64</span>
+      <span class="badge mono">v1.0 · E-64</span>
     </div>
 
     <div class="structure-switcher" id="structureSwitcher"></div>
@@ -295,7 +339,7 @@
 
       <div class="legend-overlay">
         <div class="status-pill mono" id="statusText">Loading experimental structure…</div>
-        <div class="legend-pill">
+        <div class="legend-pill" id="legendPill">
           <div class="legend-item"><span class="swatch" style="background:#3b82f6"></span>Protein</div>
           <div class="legend-item"><span class="swatch" style="background:#fb923c"></span>E-64</div>
           <div class="legend-item"><span class="swatch" style="background:#4ade80"></span>Selected / G68</div>
@@ -311,26 +355,49 @@
         <div class="enzyme-sub" id="enzymeSub">—</div>
         <div class="kpi-grid">
           <div class="kpi-card">
-            <div class="kpi-label">Contacts (≤ 4 Å)</div>
+            <div class="kpi-label" id="kpiLabel1">Contacts (≤ 4 Å)</div>
             <div class="kpi-val mono" id="kpiCount">—</div>
           </div>
           <div class="kpi-card">
-            <div class="kpi-label">Closest Pair</div>
+            <div class="kpi-label" id="kpiLabel2">Closest Pair</div>
             <div class="kpi-val mono" id="kpiMin">—</div>
           </div>
           <div class="kpi-card">
-            <div class="kpi-label">Covalent Range</div>
+            <div class="kpi-label" id="kpiLabel3">Covalent Range</div>
             <div class="kpi-val mono" id="kpiCov">—</div>
           </div>
         </div>
       </div>
 
-      <div class="tabs">
+      <div class="tabs" id="singleTabs">
         <button class="tab-btn active" id="tabContacts" type="button">E-64 Contacts</button>
         <button class="tab-btn" id="tabVariants" type="button">ACT1A Variants</button>
       </div>
 
       <div class="panel-body">
+        <div id="comparePane" class="hidden">
+          <div class="info-callout">
+            Structures are superimposed onto <strong>1AEC:A (Kiwifruit)</strong> via sequence-aligned backbone Cα atoms.
+            Each enzyme and its E-64 ligand share a distinct color.
+          </div>
+          <div class="compare-toggles" id="compareToggles"></div>
+          <div class="compare-section-title">Backbone &amp; Active-Site RMSD (Ref: 1AEC:A)</div>
+          <table class="mini-table">
+            <thead>
+              <tr>
+                <th>Enzyme</th>
+                <th>Seq ID</th>
+                <th>Global Cα</th>
+                <th>Pocket Cα</th>
+                <th>Core 3-Res</th>
+              </tr>
+            </thead>
+            <tbody id="rmsdTableBody"></tbody>
+          </table>
+          <div class="compare-section-title">3×3 Conserved Core E-64 Contacts (Click to focus)</div>
+          <div id="coreContactsList"></div>
+        </div>
+
         <div id="contactsPane">
           <div class="filter-row">
             <span class="filter-note">Click a contact to measure in 3D</span>
@@ -363,12 +430,34 @@
     let currentCutoff = 4.0;
     let surfaceOn = false;
     let selectedResNum = null;
+    let compareModels = {};
+    let compareVisibility = { "1AEC:A": true, "6YCF:A": true, "9NAE:A": true };
 
     const STRUCTURE_LABELS = {
       "1AEC:A": "1AEC · Kiwifruit",
       "6YCF:A": "6YCF · Pineapple",
       "9NAE:A": "9NAE · Papaya",
     };
+
+    const COMPARE_PALETTE = {
+      "1AEC:A": { label: "1AEC · Kiwifruit", color: "#4ade80", ligScheme: "greenCarbon" },
+      "6YCF:A": { label: "6YCF · Pineapple", color: "#38bdf8", ligScheme: "cyanCarbon" },
+      "9NAE:A": { label: "9NAE · Papaya", color: "#f472b6", ligScheme: "magentaCarbon" },
+    };
+
+    const SINGLE_LEGEND_HTML = `
+      <div class="legend-item"><span class="swatch" style="background:#3b82f6"></span>Protein</div>
+      <div class="legend-item"><span class="swatch" style="background:#fb923c"></span>E-64</div>
+      <div class="legend-item"><span class="swatch" style="background:#4ade80"></span>Selected / G68</div>
+      <div class="legend-item"><span class="swatch" style="background:#f472b6"></span>Q75</div>
+      <div class="legend-item"><span class="swatch" style="background:#facc15"></span>Distance</div>
+    `;
+
+    const COMPARE_LEGEND_HTML = `
+      <div class="legend-item"><span class="swatch" style="background:#4ade80"></span>1AEC Kiwifruit (+ E-64)</div>
+      <div class="legend-item"><span class="swatch" style="background:#38bdf8"></span>6YCF Pineapple (+ E-64)</div>
+      <div class="legend-item"><span class="swatch" style="background:#f472b6"></span>9NAE Papaya (+ E-64)</div>
+    `;
 
     function getTheme() {
       return document.documentElement.getAttribute("data-theme") || "dark";
@@ -640,7 +729,7 @@
       for (const v of variants) {
         const label = v.tested_mutation_YellowA_to_Hayward || v.variant_label_YellowA_to_Hayward || "";
         const refAA = v.reference_aa_1AEC || v.hayward_1AEC_aa || "?";
-        const yAA = v.yellowA_aa_GU201528 || "?";
+        const yAA = v.yellowA_GU201528_aa || v.yellowA_aa_GU201528 || "?";
         const prePos = v.yellowA_precursor_pos || "?";
         const direct = v.direct_E64_contact_4A ? "Yes (≤ 4.0 Å)" : "No (distal)";
         const accentColor = v.pdb_res_num === 68 ? "var(--kiwi)" : "var(--rose)";
@@ -664,9 +753,207 @@
       }
     }
 
+    function setModeUI(isCompare) {
+      document.getElementById("singleTabs").classList.toggle("hidden", isCompare);
+      document.getElementById("comparePane").classList.toggle("hidden", !isCompare);
+      document.getElementById("legendPill").innerHTML = isCompare ? COMPARE_LEGEND_HTML : SINGLE_LEGEND_HTML;
+      if (isCompare) {
+        document.getElementById("contactsPane").classList.add("hidden");
+        document.getElementById("variantsPane").classList.add("hidden");
+      } else {
+        const variantsActive = document.getElementById("tabVariants").classList.contains("active");
+        document.getElementById("contactsPane").classList.toggle("hidden", variantsActive);
+        document.getElementById("variantsPane").classList.toggle("hidden", !variantsActive);
+      }
+    }
+
+    function applyCompareStyles(focusAtomPair = null) {
+      viewer.removeAllLabels();
+      viewer.removeAllShapes();
+      viewer.removeAllSurfaces();
+      surfaceOn = false;
+      document.getElementById("btnSurface").classList.remove("active");
+
+      const coreByStruct = {};
+      for (const row of bundle.core_contacts || []) {
+        if (!coreByStruct[row.structure_id]) coreByStruct[row.structure_id] = [];
+        coreByStruct[row.structure_id].push(row);
+      }
+
+      for (const [sid, model] of Object.entries(compareModels)) {
+        const pal = COMPARE_PALETTE[sid] || { color: "#94a3b8", ligScheme: "orangeCarbon" };
+        if (!compareVisibility[sid]) {
+          viewer.setStyle({ model: model }, {});
+          continue;
+        }
+        viewer.setStyle({ model: model }, {});
+        viewer.setStyle({ model: model, hetflag: false }, {
+          cartoon: { color: pal.color, opacity: 0.78 },
+        });
+        viewer.setStyle({ model: model, resn: "E64" }, {
+          stick: { colorscheme: pal.ligScheme, radius: 0.25 },
+        });
+
+        const coreRows = coreByStruct[sid] || [];
+        for (const row of coreRows) {
+          const isFocused = focusAtomPair && row.atom_pair === focusAtomPair;
+          viewer.addStyle({ model: model, resi: row.res_num, hetflag: false }, {
+            stick: { colorscheme: pal.ligScheme, radius: isFocused ? 0.28 : 0.18 },
+          });
+          if (isFocused) {
+            viewer.addLabel(`${row.pdb_id} ${row.residue_label} (${row.min_distance_A.toFixed(3)} Å)`, {
+              backgroundColor: "rgba(15, 23, 42, 0.9)",
+              fontColor: pal.color,
+              fontSize: 11,
+              borderThickness: 1,
+              borderColor: pal.color,
+              inFront: true,
+            }, { model: model, resi: row.res_num, atom: "CA", hetflag: false });
+          }
+        }
+      }
+
+      if (focusAtomPair) {
+        const refRow = (bundle.core_contacts || []).find(
+          (r) => r.structure_id === "1AEC:A" && r.atom_pair === focusAtomPair
+        );
+        if (refRow && compareModels["1AEC:A"]) {
+          viewer.zoomTo({ model: compareModels["1AEC:A"], resi: refRow.res_num, hetflag: false }, 400);
+        }
+        document.getElementById("statusText").textContent =
+          `Compare 3D · Focused on conserved core ${focusAtomPair}`;
+      }
+      viewer.render();
+    }
+
+    function renderCompareSidebar() {
+      const togglesWrap = document.getElementById("compareToggles");
+      togglesWrap.innerHTML = "";
+      for (const sup of bundle.superpositions || []) {
+        const sid = sup.mobile_structure_id;
+        const pal = COMPARE_PALETTE[sid] || { label: sid, color: "#94a3b8" };
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "compare-toggle" + (compareVisibility[sid] ? "" : " off");
+        btn.innerHTML = `<span class="swatch" style="background:${pal.color}"></span>${pal.label}`;
+        btn.addEventListener("click", () => {
+          compareVisibility[sid] = !compareVisibility[sid];
+          renderCompareSidebar();
+          applyCompareStyles();
+        });
+        togglesWrap.appendChild(btn);
+      }
+
+      const tbody = document.getElementById("rmsdTableBody");
+      tbody.innerHTML = "";
+      for (const sup of bundle.superpositions || []) {
+        const pal = COMPARE_PALETTE[sup.mobile_structure_id] || { color: "#94a3b8" };
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td><span class="swatch" style="display:inline-block;margin-right:6px;background:${pal.color}"></span><strong>${sup.pdb_id}</strong></td>
+          <td class="mono">${sup.seq_identity_pct.toFixed(1)}%</td>
+          <td class="mono">${sup.global_ca_rmsd_A.toFixed(3)} Å</td>
+          <td class="mono">${sup.pocket_ca_rmsd_A.toFixed(3)} Å</td>
+          <td class="mono"><strong>${sup.core_3res_ca_rmsd_A.toFixed(3)} Å</strong></td>
+        `;
+        tbody.appendChild(tr);
+      }
+
+      const coreWrap = document.getElementById("coreContactsList");
+      coreWrap.innerHTML = "";
+      const grouped = new Map();
+      for (const row of bundle.core_contacts || []) {
+        if (!grouped.has(row.atom_pair)) grouped.set(row.atom_pair, []);
+        grouped.get(row.atom_pair).push(row);
+      }
+      for (const [atomPair, rows] of grouped.entries()) {
+        const card = document.createElement("div");
+        card.className = "core-group-card";
+        const isCov = rows[0].is_covalent_range;
+        const badge = isCov
+          ? `<span class="pill-cov">Covalent range</span>`
+          : `<span class="pill-close">Close heavy-atom</span>`;
+        const rowsHtml = rows.map((r) => {
+          const pal = COMPARE_PALETTE[r.structure_id] || { color: "#94a3b8" };
+          const deltaStr = r.delta_vs_1AEC_A === 0
+            ? "ref"
+            : `${r.delta_vs_1AEC_A > 0 ? "+" : ""}${r.delta_vs_1AEC_A.toFixed(3)} Å`;
+          return `
+            <div class="core-row mono">
+              <span><span class="swatch" style="display:inline-block;margin-right:5px;background:${pal.color}"></span>${r.pdb_id}</span>
+              <span>${r.residue_label}</span>
+              <strong>${r.min_distance_A.toFixed(3)} Å</strong>
+              <span style="color:var(--text-muted)">${deltaStr}</span>
+            </div>
+          `;
+        }).join("");
+        card.innerHTML = `
+          <div class="core-group-head">
+            <span class="core-group-title mono">${atomPair}</span>
+            ${badge}
+          </div>
+          ${rowsHtml}
+        `;
+        card.addEventListener("click", () => applyCompareStyles(atomPair));
+        coreWrap.appendChild(card);
+      }
+    }
+
+    async function loadCompareMode() {
+      currentKey = "COMPARE";
+      selectedResNum = null;
+      setModeUI(true);
+
+      document.querySelectorAll(".struct-btn").forEach((b) => {
+        b.classList.toggle("active", b.dataset.key === "COMPARE");
+      });
+
+      const sups = bundle.superpositions || [];
+      const nonRef = sups.filter((s) => s.mobile_structure_id !== "1AEC:A");
+      const coreVals = nonRef.map((s) => s.core_3res_ca_rmsd_A);
+      const globVals = nonRef.map((s) => s.global_ca_rmsd_A);
+
+      document.getElementById("enzymeTitle").textContent = "3D Backbone Superposition";
+      document.getElementById("enzymeSub").textContent = "Kiwifruit (1AEC) · Pineapple (6YCF) · Papaya (9NAE)";
+      document.getElementById("kpiLabel1").textContent = "Aligned Models";
+      document.getElementById("kpiCount").textContent = `${sups.length} chains`;
+      document.getElementById("kpiLabel2").textContent = "Core 3-Res RMSD";
+      document.getElementById("kpiMin").textContent = coreVals.length
+        ? `${Math.min(...coreVals).toFixed(2)}–${Math.max(...coreVals).toFixed(2)} Å`
+        : "—";
+      document.getElementById("kpiLabel3").textContent = "Global Cα RMSD";
+      document.getElementById("kpiCov").textContent = globVals.length
+        ? `${Math.min(...globVals).toFixed(2)}–${Math.max(...globVals).toFixed(2)} Å`
+        : "—";
+
+      document.getElementById("statusText").textContent = "Loading superimposed structures…";
+
+      viewer.clear();
+      compareModels = {};
+      for (const sup of sups) {
+        const url = sup.aligned_pdb_web_path.startsWith("./")
+          ? sup.aligned_pdb_web_path
+          : `./${sup.aligned_pdb_web_path}`;
+        const resp = await fetch(url);
+        if (!resp.ok) throw new Error(`Could not load ${url} (HTTP ${resp.status})`);
+        const text = await resp.text();
+        compareModels[sup.mobile_structure_id] = viewer.addModel(text, "pdb");
+      }
+
+      viewer.resize();
+      renderCompareSidebar();
+      applyCompareStyles();
+      viewer.zoomTo({ resn: "E64" }, 400);
+      viewer.render();
+
+      document.getElementById("statusText").textContent =
+        "Compare 3D · 1AEC:A (ref) + 6YCF:A + 9NAE:A superimposed on backbone Cα";
+    }
+
     async function loadStructure(key) {
       currentKey = key;
       selectedResNum = null;
+      setModeUI(false);
       const entry = bundle.structures[key];
 
       document.querySelectorAll(".struct-btn").forEach((b) => {
@@ -675,8 +962,11 @@
 
       document.getElementById("enzymeTitle").textContent = `${entry.enzyme} (${entry.pdb_id}:${entry.chain})`;
       document.getElementById("enzymeSub").textContent = `${entry.organism} · Ligand: ${entry.ligand || "E64"}`;
+      document.getElementById("kpiLabel1").textContent = "Contacts (≤ 4 Å)";
       document.getElementById("kpiCount").textContent = entry.contacts.length;
+      document.getElementById("kpiLabel2").textContent = "Closest Pair";
       document.getElementById("kpiMin").textContent = `${entry.contacts[0].min_distance_A.toFixed(3)} Å`;
+      document.getElementById("kpiLabel3").textContent = "Covalent Range";
       const cov = entry.contacts.find((c) => c.is_covalent_range);
       document.getElementById("kpiCov").textContent = cov ? `${cov.res_name} ${cov.res_num}` : "None";
       document.getElementById("statusText").textContent = `Loading ${key}…`;
@@ -718,6 +1008,21 @@
         switcher.appendChild(btn);
       }
 
+      if ((bundle.superpositions || []).length > 0) {
+        const cmpBtn = document.createElement("button");
+        cmpBtn.type = "button";
+        cmpBtn.className = "struct-btn";
+        cmpBtn.dataset.key = "COMPARE";
+        cmpBtn.textContent = "Compare 3D";
+        cmpBtn.addEventListener("click", () => {
+          loadCompareMode().catch((err) => {
+            document.getElementById("statusText").textContent = `Compare error: ${err.message}`;
+            console.error(err);
+          });
+        });
+        switcher.appendChild(cmpBtn);
+      }
+
       renderVariants();
       await loadStructure(keys.includes("1AEC:A") ? "1AEC:A" : keys[0]);
     }
@@ -727,11 +1032,22 @@
     });
 
     document.getElementById("btnZoomPocket").addEventListener("click", () => {
-      if (currentKey) zoomToPocket(bundle.structures[currentKey]);
+      if (currentKey === "COMPARE") {
+        viewer.zoomTo({ resn: "E64" }, 400);
+        viewer.render();
+      } else if (currentKey) {
+        zoomToPocket(bundle.structures[currentKey]);
+      }
     });
 
     document.getElementById("btnZoomAll").addEventListener("click", () => {
       if (!currentKey) return;
+      if (currentKey === "COMPARE") {
+        applyCompareStyles();
+        viewer.zoomTo({}, 400);
+        viewer.render();
+        return;
+      }
       const entry = bundle.structures[currentKey];
       selectedResNum = null;
       applyBaseStyle(entry);
@@ -742,17 +1058,19 @@
 
     document.getElementById("btnSurface").addEventListener("click", () => {
       if (!currentKey) return;
-      const entry = bundle.structures[currentKey];
       const btn = document.getElementById("btnSurface");
       if (surfaceOn) {
         viewer.removeAllSurfaces();
         surfaceOn = false;
         btn.classList.remove("active");
       } else {
+        const sel = currentKey === "COMPARE" && compareModels["1AEC:A"]
+          ? { model: compareModels["1AEC:A"], hetflag: false }
+          : getProteinSel(bundle.structures[currentKey]);
         viewer.addSurface(
           $3Dmol.SurfaceType.VDW,
           { opacity: 0.22, color: getTheme() === "dark" ? "#38bdf8" : "#64748b" },
-          getProteinSel(entry)
+          sel
         );
         surfaceOn = true;
         btn.classList.add("active");

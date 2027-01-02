@@ -1,0 +1,4 @@
+ref_structure_id	mobile_structure_id	aligned_ca_pairs	seq_identity_pct	global_ca_rmsd_A	pocket_ca_pairs	pocket_ca_rmsd_A	core_3res_ca_rmsd_A	pdb_id	chain	enzyme	organism	aligned_pdb_web_path
+1AEC:A	1AEC:A	218	100.0	0.0	14	0.0	0.0	1AEC	A	Actinidin	Actinidia chinensis (Kiwifruit)	./data/structures/aligned/1AEC_A_ref.pdb
+1AEC:A	6YCF:A	212	50.94	1.65	12	0.649	0.495	6YCF	A	Bromelain	Ananas comosus (Pineapple)	./data/structures/aligned/6YCF_A_aligned_to_1AEC.pdb
+1AEC:A	9NAE:A	211	49.76	1.243	14	1.401	0.281	9NAE	A	Papain	Carica papaya (Papaya)	./data/structures/aligned/9NAE_A_aligned_to_1AEC.pdb

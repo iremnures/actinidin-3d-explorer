@@ -2,7 +2,9 @@
 
 ![Cys25–E‑64 contact in the Actinidin 3D Explorer](docs/screenshots/demo_1aec_cys25.png)
 
-An interactive, reproducible bioinformatics workflow and lightweight **3Dmol.js** web explorer (`v0.1`) that investigates:
+An interactive, reproducible bioinformatics workflow and lightweight **3Dmol.js** web explorer (`v0.1` → `v1.0` in progress) that investigates:
+
+- **Live Web Explorer (GitHub Pages):** https://iremnures.github.io/actinidin-3d-explorer/web/
 
 1. **Conserved E-64 inhibitor binding geometry** across three experimental plant cysteine protease structures (**kiwifruit** `1AEC`, **pineapple** `6YCF`, and **papaya** `9NAE`).
 2. **Sequence-to-structure mapping of *ACT1A* genetic variants** (`S68G` vs. `P75Q`) between high-activity green kiwifruit (**Hayward**, `1AEC`) and low-activity yellow kiwifruit (**YellowA**, GenBank `GU201528`).
@@ -21,7 +23,19 @@ Heavy-atom minimum distances (`<= 4.0 Å`, hydrogens and waters excluded) calcul
 
 In the interactive viewer (`1AEC:A`), clicking **`CYS 25`** highlights the residue and draws a 3D dashed distance measurement directly between **`SG`** and **`E-64:C2` (`1.802 Å`)**.
 
-### 2. *ACT1A* Variant Mapping (`1AEC` vs. `GU201528`)
+### 2. 3D Backbone Superposition & Compare 3D Mode (`Ref: 1AEC:A`)
+
+Sequence-aligned backbone Cα superposition (`BLOSUM62` global alignment + `Bio.PDB.Superimposer`) confirms that despite ~50% sequence identity and `1.243–1.650 Å` global backbone drift, the 3 conserved catalytic/oxyanion-hole residues (`Cys / His / Gln`) retain sub-0.5 Å Cα geometry:
+
+| Mobile Structure | Enzyme (Organism) | Aligned Cα Pairs | Seq Identity | Global Cα RMSD | Pocket Cα RMSD | Core 3-Res Cα RMSD |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: |
+| **`1AEC:A`** | Actinidin (*Actinidia chinensis*) | 218 | 100.0% | **0.000 Å** | **0.000 Å** | **0.000 Å** |
+| **`6YCF:A`** | Bromelain (*Ananas comosus*) | 212 | 50.94% | **1.650 Å** | **0.649 Å** | **0.495 Å** |
+| **`9NAE:A`** | Papain (*Carica papaya*) | 211 | 49.76% | **1.243 Å** | **1.401 Å** | **0.281 Å** |
+
+In the web explorer's **`Compare 3D`** mode, all three superimposed complexes and their E-64 ligands are rendered simultaneously in distinct enzyme-matched colors (kiwifruit green, pineapple cyan, papaya pink) alongside the 3-tier RMSD table and interactive 3×3 conserved core contact cards.
+
+### 3. *ACT1A* Variant Mapping (`1AEC` vs. `GU201528`)
 
 Two amino acid differences appear across the aligned 218-aa mature region (exact `+126` propeptide offset from the 380-aa `GU201528` precursor):
 
@@ -39,12 +53,13 @@ In published functional assays (Nieuwenhuizen et al., *Plant Physiology*, 2012),
 
 ## Quickstart
 
-- Run automated sanity checks (7 passed): `PYTHONPATH=src python -m pytest -q`
+- Run automated sanity checks (10 passed): `PYTHONPATH=src python -m pytest -q`
 - Rebuild `web/data/bundle.json` from validated tables: `PYTHONPATH=src python export_web_bundle.py`
-- Launch the interactive 3D explorer: `cd web && python -m http.server 8000` (open `[http://127.0.0.1:8000](http://127.0.0.1:8000)`)
+- Launch the interactive 3D explorer locally: `cd web && python -m http.server 8000` (open `http://127.0.0.1:8000`)
 
 ## Planned Roadmap (v1.0)
 
-- 3x3 conserved core contact comparison table and backbone-aligned 3D compare mode.
-- Structural robustness checks: `9CKT` (X-ray papain) vs. `9NAE` (MicroED), `6YCF:A/B` intra-crystal control, and `3.5-5.0 Å` contact-threshold sensitivity sweeps from raw coordinates.
-- Local `Gln75` contact network analysis (hypothesis-generating) and *A. chinensis* mapping-population statistics in R (`PMC3252086`).
+- [x] 3×3 conserved core E-64 contact comparison table (`core_e64_contacts.tsv`).
+- [x] Sequence-aligned Cα 3D superposition, 3-tier RMSD table (`superposition_rmsd.tsv`), and interactive **Compare 3D** mode.
+- [ ] Structural robustness checks: `9CKT` (X-ray papain) vs. `9NAE` (MicroED), `6YCF:A/B` intra-crystal control, and `3.5–5.0 Å` contact-threshold sensitivity sweeps from raw coordinates.
+- [ ] Local `Gln75` contact network analysis (hypothesis-generating) and *A. chinensis* mapping-population statistics in R (`PMC3252086`).
