@@ -1,5 +1,5 @@
 {
-  "schema_version": 3,
+  "schema_version": 4,
   "structures": {
     "1AEC:A": {
       "pdb_id": "1AEC",
@@ -603,6 +603,146 @@
       "pocket_ca_rmsd_A": 1.401,
       "core_3res_ca_rmsd_A": 0.281,
       "aligned_pdb_web_path": "./data/structures/aligned/9NAE_A_aligned_to_1AEC.pdb"
+    }
+  ],
+  "gln75_network": [
+    {
+      "structure_id": "1AEC:A",
+      "target_residue": "GLN75",
+      "neighbor_res_name": "ASN",
+      "neighbor_res_num": 79,
+      "neighbor_label": "ASN79",
+      "seq_separation": 4,
+      "target_atom": "O",
+      "neighbor_atom": "N",
+      "min_distance_A": 2.906,
+      "contact_class": "helix_i_plus_4",
+      "hypothesis_note": "Backbone carbonyl oxygen interacts with i+4 amide along the Thr71-Asn79 alpha-helix"
+    },
+    {
+      "structure_id": "1AEC:A",
+      "target_residue": "GLN75",
+      "neighbor_res_name": "THR",
+      "neighbor_res_num": 71,
+      "neighbor_label": "THR71",
+      "seq_separation": -4,
+      "target_atom": "N",
+      "neighbor_atom": "O",
+      "min_distance_A": 2.92,
+      "contact_class": "helix_i_minus_4",
+      "hypothesis_note": "Backbone amide N-H donor (absent in Pro75) interacts with i-4 carbonyl oxygen"
+    },
+    {
+      "structure_id": "1AEC:A",
+      "target_residue": "GLN75",
+      "neighbor_res_name": "GLY",
+      "neighbor_res_num": 73,
+      "neighbor_label": "GLY73",
+      "seq_separation": -2,
+      "target_atom": "N",
+      "neighbor_atom": "C",
+      "min_distance_A": 3.285,
+      "contact_class": "local_helix_neighbor",
+      "hypothesis_note": "Local intra-helix packing contact"
+    },
+    {
+      "structure_id": "1AEC:A",
+      "target_residue": "GLN75",
+      "neighbor_res_name": "ILE",
+      "neighbor_res_num": 77,
+      "neighbor_label": "ILE77",
+      "seq_separation": 2,
+      "target_atom": "C",
+      "neighbor_atom": "N",
+      "min_distance_A": 3.34,
+      "contact_class": "local_helix_neighbor",
+      "hypothesis_note": "Local intra-helix packing contact"
+    },
+    {
+      "structure_id": "1AEC:A",
+      "target_residue": "GLN75",
+      "neighbor_res_name": "ILE",
+      "neighbor_res_num": 78,
+      "neighbor_label": "ILE78",
+      "seq_separation": 3,
+      "target_atom": "O",
+      "neighbor_atom": "N",
+      "min_distance_A": 3.388,
+      "contact_class": "local_helix_neighbor",
+      "hypothesis_note": "Local intra-helix packing contact"
+    },
+    {
+      "structure_id": "1AEC:A",
+      "target_residue": "GLN75",
+      "neighbor_res_name": "TYR",
+      "neighbor_res_num": 113,
+      "neighbor_label": "TYR113",
+      "seq_separation": 38,
+      "target_atom": "NE2",
+      "neighbor_atom": "CE1",
+      "min_distance_A": 3.398,
+      "contact_class": "tertiary_long_range",
+      "hypothesis_note": "Long-range side-chain packing across secondary-structure elements"
+    },
+    {
+      "structure_id": "1AEC:A",
+      "target_residue": "GLN75",
+      "neighbor_res_name": "ASP",
+      "neighbor_res_num": 72,
+      "neighbor_label": "ASP72",
+      "seq_separation": -3,
+      "target_atom": "N",
+      "neighbor_atom": "O",
+      "min_distance_A": 3.447,
+      "contact_class": "local_helix_neighbor",
+      "hypothesis_note": "Local intra-helix packing contact"
+    }
+  ],
+  "population_stats": [
+    {
+      "analysis_id": "mendelian_segregation_table1",
+      "description": "Ke801 1:1:1:1 Mendelian segregation (Table I, A:71 B:70 C:70 D:61)",
+      "n_plants": 272,
+      "test_method": "chi_square_gof",
+      "p_value": 0.8084,
+      "concordant_n": null,
+      "concordance_pct": null,
+      "concordance_ci95_low_pct": null,
+      "concordance_ci95_high_pct": null,
+      "sensitivity_pct": null,
+      "specificity_pct": null,
+      "ppv_pct": null,
+      "npv_pct": null
+    },
+    {
+      "analysis_id": "ke801_D0_pre_sequencing_table2",
+      "description": "Ke801 D0 marker vs High/Low CP activity before sequencing mp210/mp218/mp266",
+      "n_plants": 133,
+      "test_method": "fishers_exact_2x2",
+      "p_value": 1.758e-34,
+      "concordant_n": 130,
+      "concordance_pct": 97.74,
+      "concordance_ci95_low_pct": 93.55,
+      "concordance_ci95_high_pct": 99.53,
+      "sensitivity_pct": 100.0,
+      "specificity_pct": 96.05,
+      "ppv_pct": 95.0,
+      "npv_pct": 100.0
+    },
+    {
+      "analysis_id": "functional_ACT1A2_post_sequencing_table2",
+      "description": "Functional ACT1A-2 allele vs High/Low CP activity after sequencing mp210/mp218/mp266",
+      "n_plants": 133,
+      "test_method": "fishers_exact_2x2",
+      "p_value": 5.138e-39,
+      "concordant_n": 133,
+      "concordance_pct": 100.0,
+      "concordance_ci95_low_pct": 97.26,
+      "concordance_ci95_high_pct": 100.0,
+      "sensitivity_pct": 100.0,
+      "specificity_pct": 100.0,
+      "ppv_pct": 100.0,
+      "npv_pct": 100.0
     }
   ],
   "robustness": {

@@ -413,12 +413,47 @@
         <div id="variantsPane" class="hidden">
           <div class="info-callout">
             Distances are measured on the <strong>1AEC (Hayward)</strong> reference coordinates.
-            <strong>S68G</strong> and <strong>P75Q</strong> are tested mutations in the YellowA (<code>GU201528</code>) background.
+            <strong>S68G</strong> and <strong>P75Q</strong> are tested mutations in the YellowA (<code>GU201528</code>) background
+            (<em>N. benthamiana</em> transient assays; Nieuwenhuizen et al., 2012).
           </div>
           <div id="variantList"></div>
           <button class="tool-btn" id="btnBothVariantsSidebar" style="width:100%; margin-top:4px;" type="button">
             Show Positions 68 &amp; 75 on 1AEC
           </button>
+
+          <div class="compare-section-title" style="margin-top:14px;">Gln75 Local Network (Hypothesis View)</div>
+          <div class="info-callout" style="border-left-color: var(--rose);">
+            <strong>Hypothesis-generating (1AEC crystal reference; not a ΔΔG/MD proof):</strong>
+            Unlike Pro75 (which lacks a backbone N–H donor), <strong>Gln75</strong> forms an α-helix
+            <code>i−4</code> contact with <strong>Thr71:O</strong> (2.920 Å), an <code>i+4</code> contact with
+            <strong>Asn79:N</strong> (2.906 Å), and a long-range side-chain contact with <strong>Tyr113</strong> (3.398 Å).
+          </div>
+          <button class="tool-btn" id="btnGln75Network" style="width:100%; margin-bottom:10px;" type="button">
+            Visualize Gln75 Network (Thr71 · Asn79 · Tyr113) in 3D
+          </button>
+          <table class="mini-table">
+            <thead>
+              <tr>
+                <th>Neighbor</th>
+                <th>Atom Pair</th>
+                <th>Dist (Å)</th>
+                <th>Class</th>
+              </tr>
+            </thead>
+            <tbody id="gln75NetworkTableBody"></tbody>
+          </table>
+
+          <div class="compare-section-title">Mapping Population Context (PMC3252086 · R Audit)</div>
+          <table class="mini-table">
+            <thead>
+              <tr>
+                <th>Cohort (n)</th>
+                <th>Concordance</th>
+                <th>Fisher / χ² p</th>
+              </tr>
+            </thead>
+            <tbody id="popStatsTableBody"></tbody>
+          </table>
         </div>
 
         <div id="controlsPane" class="hidden">
@@ -741,6 +776,71 @@
         "1AEC:A · G68 (active site, 2.911 Å) & Q75 (distal, 12.528 Å)";
     }
 
+    async function showGln75NetworkOn1AEC() {
+      if (currentKey !== "1AEC:A") {
+        await loadStructure("1AEC:A");
+      }
+      const entry = bundle.structures["1AEC:A"];
+      selectedResNum = null;
+      applyBaseStyle(entry);
+
+      const sel75 = { chain: "A", resi: 75, hetflag: false };
+      viewer.addStyle(sel75, {
+        stick: { colorscheme: "magentaCarbon", radius: 0.28 },
+      });
+      viewer.addLabel("Q75 (P75Q)", {
+        backgroundColor: "rgba(15, 23, 42, 0.92)",
+        fontColor: "#f472b6",
+        fontSize: 12,
+        borderThickness: 1,
+        borderColor: "#f472b6",
+        inFront: true,
+      }, { chain: "A", resi: 75, atom: "CA", hetflag: false });
+
+      const keyClasses = new Set(["helix_i_minus_4", "helix_i_plus_4", "tertiary_long_range"]);
+      const net = (bundle.gln75_network || []).filter((r) => keyClasses.has(r.contact_class));
+      const zoomResis = [75];
+
+      for (const row of net) {
+        zoomResis.push(row.neighbor_res_num);
+        const isTertiary = row.contact_class === "tertiary_long_range";
+        const color = isTertiary ? "#facc15" : "#38bdf8";
+        const scheme = isTertiary ? "yellowCarbon" : "cyanCarbon";
+        const nSel = { chain: "A", resi: row.neighbor_res_num, hetflag: false };
+
+        viewer.addStyle(nSel, {
+          stick: { colorscheme: scheme, radius: 0.24 },
+        });
+
+        const a1 = viewer.selectedAtoms({ chain: "A", resi: 75, atom: row.target_atom, hetflag: false })[0];
+        const a2 = viewer.selectedAtoms({ chain: "A", resi: row.neighbor_res_num, atom: row.neighbor_atom, hetflag: false })[0];
+        if (a1 && a2) {
+          viewer.addCylinder({
+            start: { x: a1.x, y: a1.y, z: a1.z },
+            end: { x: a2.x, y: a2.y, z: a2.z },
+            radius: 0.07,
+            color: color,
+            dashed: true,
+            dashLength: 0.24,
+            gapLength: 0.14,
+          });
+        }
+        viewer.addLabel(`${row.neighbor_label} (${row.min_distance_A.toFixed(3)} Å)`, {
+          backgroundColor: "rgba(15, 23, 42, 0.9)",
+          fontColor: color,
+          fontSize: 11,
+          borderThickness: 1,
+          borderColor: color,
+          inFront: true,
+        }, { chain: "A", resi: row.neighbor_res_num, atom: "CA", hetflag: false });
+      }
+
+      viewer.zoomTo({ chain: "A", resi: zoomResis, hetflag: false }, 400);
+      viewer.render();
+      document.getElementById("statusText").textContent =
+        "1AEC:A · Gln75 local network (Thr71 i−4: 2.920 Å, Asn79 i+4: 2.906 Å, Tyr113 tertiary: 3.398 Å)";
+    }
+
     function renderContacts() {
       const entry = bundle.structures[currentKey];
       const list = document.getElementById("contactList");
@@ -801,6 +901,50 @@
         `;
         card.addEventListener("click", () => showVariantsOn1AEC(v.pdb_res_num));
         wrap.appendChild(card);
+      }
+
+      const netBody = document.getElementById("gln75NetworkTableBody");
+      if (netBody) {
+        netBody.innerHTML = "";
+        const classShort = {
+          helix_i_minus_4: "Helix i−4",
+          helix_i_plus_4: "Helix i+4",
+          tertiary_long_range: "Tertiary",
+          local_helix_neighbor: "Local helix",
+        };
+        for (const row of bundle.gln75_network || []) {
+          const tr = document.createElement("tr");
+          tr.innerHTML = `
+            <td class="mono"><strong>${row.neighbor_label}</strong></td>
+            <td class="mono">${row.target_atom}–${row.neighbor_atom}</td>
+            <td class="mono">${row.min_distance_A.toFixed(3)}</td>
+            <td><span class="${row.contact_class === "tertiary_long_range" ? "pill-cov" : "pill-close"}">${classShort[row.contact_class] || row.contact_class}</span></td>
+          `;
+          netBody.appendChild(tr);
+        }
+      }
+
+      const popBody = document.getElementById("popStatsTableBody");
+      if (popBody) {
+        popBody.innerHTML = "";
+        const labelMap = {
+          mendelian_segregation_table1: "Table I · 1:1:1:1 (n=272)",
+          ke801_D0_pre_sequencing_table2: "Ke801 D0 pre-seq (n=133)",
+          functional_ACT1A2_post_sequencing_table2: "ACT1A-2 post-seq (n=133)",
+        };
+        for (const row of bundle.population_stats || []) {
+          const conc = row.concordance_pct != null
+            ? `${row.concordant_n}/${row.n_plants} (${row.concordance_pct.toFixed(1)}%)`
+            : "No distortion";
+          const pStr = row.p_value < 0.001 ? row.p_value.toExponential(2) : row.p_value.toFixed(3);
+          const tr = document.createElement("tr");
+          tr.innerHTML = `
+            <td><strong>${labelMap[row.analysis_id] || row.analysis_id}</strong></td>
+            <td class="mono">${conc}</td>
+            <td class="mono">${pStr}</td>
+          `;
+          popBody.appendChild(tr);
+        }
       }
     }
 
@@ -1200,6 +1344,7 @@
 
     document.getElementById("btnShowVariants").addEventListener("click", () => showVariantsOn1AEC());
     document.getElementById("btnBothVariantsSidebar").addEventListener("click", () => showVariantsOn1AEC());
+    document.getElementById("btnGln75Network").addEventListener("click", () => showGln75NetworkOn1AEC());
 
     function activateSidebarTab(tabId) {
       document.getElementById("tabContacts").classList.toggle("active", tabId === "contacts");

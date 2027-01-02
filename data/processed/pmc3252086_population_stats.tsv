@@ -1,0 +1,4 @@
+analysis_id	description	n_plants	test_method	p_value	concordant_n	concordance_pct	concordance_ci95_low_pct	concordance_ci95_high_pct	sensitivity_pct	specificity_pct	ppv_pct	npv_pct
+mendelian_segregation_table1	Ke801 1:1:1:1 Mendelian segregation (Table I, A:71 B:70 C:70 D:61)	272	chi_square_gof	0.8084								
+ke801_D0_pre_sequencing_table2	Ke801 D0 marker vs High/Low CP activity before sequencing mp210/mp218/mp266	133	fishers_exact_2x2	1.758e-34	130	97.74	93.55	99.53	100	96.05	95	100
+functional_ACT1A2_post_sequencing_table2	Functional ACT1A-2 allele vs High/Low CP activity after sequencing mp210/mp218/mp266	133	fishers_exact_2x2	5.138e-39	133	100	97.26	100	100	100	100	100

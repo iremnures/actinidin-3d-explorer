@@ -18,11 +18,13 @@ def main() -> Path:
         return boolean[val] if val in boolean else None
 
     bundle = {
-        "schema_version": 3,
+        "schema_version": 4,
         "structures": {},
         "variants": [],
         "core_contacts": [],
         "superpositions": [],
+        "gln75_network": [],
+        "population_stats": [],
         "robustness": {
             "controls": [],
             "threshold_sensitivity": [],
@@ -165,6 +167,44 @@ def main() -> Path:
                     "within_0p02_A": _opt_bool(row["within_0p02_A"]),
                 })
 
+    gln75_path = processed / "gln75_network.tsv"
+    if gln75_path.exists():
+        with gln75_path.open(encoding="utf-8", newline="") as file:
+            for row in csv.DictReader(file, delimiter="\t"):
+                bundle["gln75_network"].append({
+                    "structure_id": row["structure_id"],
+                    "target_residue": row["target_residue"],
+                    "neighbor_res_name": row["neighbor_res_name"],
+                    "neighbor_res_num": int(row["neighbor_res_num"]),
+                    "neighbor_label": row["neighbor_label"],
+                    "seq_separation": int(row["seq_separation"]),
+                    "target_atom": row["target_atom"],
+                    "neighbor_atom": row["neighbor_atom"],
+                    "min_distance_A": float(row["min_distance_A"]),
+                    "contact_class": row["contact_class"],
+                    "hypothesis_note": row["hypothesis_note"],
+                })
+
+    pop_path = processed / "pmc3252086_population_stats.tsv"
+    if pop_path.exists():
+        with pop_path.open(encoding="utf-8", newline="") as file:
+            for row in csv.DictReader(file, delimiter="\t"):
+                bundle["population_stats"].append({
+                    "analysis_id": row["analysis_id"],
+                    "description": row["description"],
+                    "n_plants": int(row["n_plants"]),
+                    "test_method": row["test_method"],
+                    "p_value": float(row["p_value"]),
+                    "concordant_n": int(row["concordant_n"]) if row["concordant_n"].strip() else None,
+                    "concordance_pct": _opt_float(row["concordance_pct"]),
+                    "concordance_ci95_low_pct": _opt_float(row["concordance_ci95_low_pct"]),
+                    "concordance_ci95_high_pct": _opt_float(row["concordance_ci95_high_pct"]),
+                    "sensitivity_pct": _opt_float(row["sensitivity_pct"]),
+                    "specificity_pct": _opt_float(row["specificity_pct"]),
+                    "ppv_pct": _opt_float(row["ppv_pct"]),
+                    "npv_pct": _opt_float(row["npv_pct"]),
+                })
+
     output = root / "web" / "data" / "bundle.json"
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(json.dumps(bundle, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
@@ -174,6 +214,8 @@ def main() -> Path:
     print(f"Variant count — {len(bundle['variants'])}")
     print(f"Core contacts — {len(bundle['core_contacts'])}")
     print(f"Superpositions — {len(bundle['superpositions'])}")
+    print(f"Gln75 network contacts — {len(bundle['gln75_network'])}")
+    print(f"Population stats rows — {len(bundle['population_stats'])}")
     print(f"Robustness controls — {len(bundle['robustness']['controls'])}")
     print(f"Threshold sensitivity rows — {len(bundle['robustness']['threshold_sensitivity'])}")
     print(f"Covalent link audits — {len(bundle['robustness']['covalent_links'])}")

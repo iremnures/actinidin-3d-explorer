@@ -1,0 +1,8 @@
+structure_id	target_residue	neighbor_res_name	neighbor_res_num	neighbor_label	seq_separation	target_atom	neighbor_atom	min_distance_A	contact_class	hypothesis_note
+1AEC:A	GLN75	ASN	79	ASN79	4	O	N	2.906	helix_i_plus_4	Backbone carbonyl oxygen interacts with i+4 amide along the Thr71-Asn79 alpha-helix
+1AEC:A	GLN75	THR	71	THR71	-4	N	O	2.92	helix_i_minus_4	Backbone amide N-H donor (absent in Pro75) interacts with i-4 carbonyl oxygen
+1AEC:A	GLN75	GLY	73	GLY73	-2	N	C	3.285	local_helix_neighbor	Local intra-helix packing contact
+1AEC:A	GLN75	ILE	77	ILE77	2	C	N	3.34	local_helix_neighbor	Local intra-helix packing contact
+1AEC:A	GLN75	ILE	78	ILE78	3	O	N	3.388	local_helix_neighbor	Local intra-helix packing contact
+1AEC:A	GLN75	TYR	113	TYR113	38	NE2	CE1	3.398	tertiary_long_range	Long-range side-chain packing across secondary-structure elements
+1AEC:A	GLN75	ASP	72	ASP72	-3	N	O	3.447	local_helix_neighbor	Local intra-helix packing contact
