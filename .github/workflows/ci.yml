@@ -1,0 +1,47 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Install base R (Rscript)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends r-base-core
+
+      - name: Install Python dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run PMC3252086 base-R population statistics
+        run: Rscript scripts/pmc3252086_stats.R
+
+      - name: Run pytest test suite
+        env:
+          PYTHONPATH: src
+        run: python -m pytest -v
+
+      - name: Verify web bundle export is up to date
+        env:
+          PYTHONPATH: src
+        run: |
+          python export_web_bundle.py
+          git diff --exit-code web/data/bundle.json

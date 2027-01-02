@@ -1,5 +1,7 @@
 # Kiwifruit Actinidin: 3D Explorer for Inhibitor Binding and Genetic Variants
 
+[![CI](https://github.com/iremnures/actinidin-3d-explorer/actions/workflows/ci.yml/badge.svg)](https://github.com/iremnures/actinidin-3d-explorer/actions/workflows/ci.yml)
+
 An interactive, reproducible bioinformatics workflow and lightweight **3Dmol.js** web explorer (`v1.0`) that investigates:
 
 - **Live Web Explorer (GitHub Pages):** https://iremnures.github.io/actinidin-3d-explorer/web/
