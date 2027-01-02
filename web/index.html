@@ -179,7 +179,7 @@
     .kpi-val { font-size: 14px; font-weight: 700; color: var(--text); }
 
     .tabs {
-      display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
       padding: 10px 18px; border-bottom: 1px solid var(--border);
     }
 
@@ -372,6 +372,7 @@
       <div class="tabs" id="singleTabs">
         <button class="tab-btn active" id="tabContacts" type="button">E-64 Contacts</button>
         <button class="tab-btn" id="tabVariants" type="button">ACT1A Variants</button>
+        <button class="tab-btn" id="tabControls" type="button">Controls</button>
       </div>
 
       <div class="panel-body">
@@ -418,6 +419,56 @@
           <button class="tool-btn" id="btnBothVariantsSidebar" style="width:100%; margin-top:4px;" type="button">
             Show Positions 68 &amp; 75 on 1AEC
           </button>
+        </div>
+
+        <div id="controlsPane" class="hidden">
+          <div class="info-callout">
+            Structural robustness checks computed directly from raw coordinates:
+            <strong>9CKT</strong> (X-ray) vs <strong>9NAE</strong> (MicroED), <strong>6YCF:B</strong> vs <strong>6YCF:A</strong>,
+            multi-cutoff sensitivity (3.5–5.0 Å), and covalent <code>LINK</code> / <code>_struct_conn</code> verification.
+          </div>
+          <div class="compare-section-title">Method &amp; Intra-Crystal Controls</div>
+          <table class="mini-table">
+            <thead>
+              <tr>
+                <th>Control</th>
+                <th>Global</th>
+                <th>Pocket</th>
+                <th>Core 3-Res</th>
+                <th>Max Δ</th>
+              </tr>
+            </thead>
+            <tbody id="controlsTableBody"></tbody>
+          </table>
+
+          <div class="compare-section-title">Raw-Coordinate Cutoff Sweep (Contacts ≤ Å)</div>
+          <table class="mini-table">
+            <thead>
+              <tr>
+                <th>Complex</th>
+                <th>3.5</th>
+                <th>4.0</th>
+                <th>4.5</th>
+                <th>5.0</th>
+                <th>Core</th>
+              </tr>
+            </thead>
+            <tbody id="sensitivityTableBody"></tbody>
+          </table>
+
+          <div class="compare-section-title">Covalent Record Audit (Cys:SG–E64:C2)</div>
+          <table class="mini-table">
+            <thead>
+              <tr>
+                <th>Complex</th>
+                <th>Source</th>
+                <th>Record</th>
+                <th>Coord</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="covalentAuditTableBody"></tbody>
+          </table>
         </div>
       </div>
     </aside>
@@ -760,10 +811,78 @@
       if (isCompare) {
         document.getElementById("contactsPane").classList.add("hidden");
         document.getElementById("variantsPane").classList.add("hidden");
+        document.getElementById("controlsPane").classList.add("hidden");
       } else {
         const variantsActive = document.getElementById("tabVariants").classList.contains("active");
-        document.getElementById("contactsPane").classList.toggle("hidden", variantsActive);
+        const controlsActive = document.getElementById("tabControls").classList.contains("active");
+        document.getElementById("contactsPane").classList.toggle("hidden", variantsActive || controlsActive);
         document.getElementById("variantsPane").classList.toggle("hidden", !variantsActive);
+        document.getElementById("controlsPane").classList.toggle("hidden", !controlsActive);
+      }
+    }
+
+    function renderControls() {
+      const rob = bundle.robustness || {};
+      const ctrlBody = document.getElementById("controlsTableBody");
+      ctrlBody.innerHTML = "";
+      for (const c of rob.controls || []) {
+        const tr = document.createElement("tr");
+        const shortName = c.control_id === "xray_vs_microed_papain"
+          ? "9CKT vs 9NAE (X-ray/MicroED)"
+          : "6YCF:B vs 6YCF:A (Intra-crystal)";
+        tr.innerHTML = `
+          <td><strong>${shortName}</strong></td>
+          <td class="mono">${c.global_ca_rmsd_A.toFixed(3)}</td>
+          <td class="mono">${c.pocket_ca_rmsd_A != null ? c.pocket_ca_rmsd_A.toFixed(3) : "—"}</td>
+          <td class="mono"><strong>${c.core_3res_ca_rmsd_A != null ? c.core_3res_ca_rmsd_A.toFixed(3) : "—"}</strong></td>
+          <td class="mono">${c.max_abs_core_delta_A.toFixed(3)}</td>
+        `;
+        ctrlBody.appendChild(tr);
+      }
+
+      const sensBody = document.getElementById("sensitivityTableBody");
+      sensBody.innerHTML = "";
+      const byStruct = new Map();
+      for (const row of rob.threshold_sensitivity || []) {
+        if (!byStruct.has(row.structure_id)) byStruct.set(row.structure_id, {});
+        byStruct.get(row.structure_id)[row.cutoff_A.toFixed(1)] = row;
+      }
+      for (const [sid, map] of byStruct.entries()) {
+        const c35 = map["3.5"] ? map["3.5"].contact_count : "—";
+        const c40 = map["4.0"] ? map["4.0"].contact_count : "—";
+        const c45 = map["4.5"] ? map["4.5"].contact_count : "—";
+        const c50 = map["5.0"] ? map["5.0"].contact_count : "—";
+        const coreMin = Math.min(...Object.values(map).map((r) => r.core_motifs_detected));
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td class="mono"><strong>${sid}</strong></td>
+          <td class="mono">${c35}</td>
+          <td class="mono"><strong>${c40}</strong></td>
+          <td class="mono">${c45}</td>
+          <td class="mono">${c50}</td>
+          <td><span class="pill-close mono">${coreMin}/3</span></td>
+        `;
+        sensBody.appendChild(tr);
+      }
+
+      const covBody = document.getElementById("covalentAuditTableBody");
+      covBody.innerHTML = "";
+      for (const row of rob.covalent_links || []) {
+        const srcShort = row.record_source === "mmCIF_struct_conn" ? "_struct_conn" : "PDB LINK";
+        const recVal = row.record_distance_A != null ? `${row.record_distance_A.toFixed(3)} Å` : "omitted";
+        const coordVal = row.coord_distance_A != null ? `${row.coord_distance_A.toFixed(3)} Å` : "—";
+        const statusPill = row.has_covalent_record && row.within_0p02_A !== false
+          ? `<span class="pill-cov">Verified</span>`
+          : `<span class="pill-close">Check</span>`;
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td class="mono"><strong>${row.structure_id}</strong></td>
+          <td class="mono">${srcShort}</td>
+          <td class="mono">${recVal}</td>
+          <td class="mono">${coordVal}</td>
+          <td>${statusPill}</td>
+        `;
+        covBody.appendChild(tr);
       }
     }
 
@@ -1024,6 +1143,7 @@
       }
 
       renderVariants();
+      renderControls();
       await loadStructure(keys.includes("1AEC:A") ? "1AEC:A" : keys[0]);
     }
 
@@ -1081,19 +1201,18 @@
     document.getElementById("btnShowVariants").addEventListener("click", () => showVariantsOn1AEC());
     document.getElementById("btnBothVariantsSidebar").addEventListener("click", () => showVariantsOn1AEC());
 
-    document.getElementById("tabContacts").addEventListener("click", () => {
-      document.getElementById("tabContacts").classList.add("active");
-      document.getElementById("tabVariants").classList.remove("active");
-      document.getElementById("contactsPane").classList.remove("hidden");
-      document.getElementById("variantsPane").classList.add("hidden");
-    });
+    function activateSidebarTab(tabId) {
+      document.getElementById("tabContacts").classList.toggle("active", tabId === "contacts");
+      document.getElementById("tabVariants").classList.toggle("active", tabId === "variants");
+      document.getElementById("tabControls").classList.toggle("active", tabId === "controls");
+      document.getElementById("contactsPane").classList.toggle("hidden", tabId !== "contacts");
+      document.getElementById("variantsPane").classList.toggle("hidden", tabId !== "variants");
+      document.getElementById("controlsPane").classList.toggle("hidden", tabId !== "controls");
+    }
 
-    document.getElementById("tabVariants").addEventListener("click", () => {
-      document.getElementById("tabVariants").classList.add("active");
-      document.getElementById("tabContacts").classList.remove("active");
-      document.getElementById("variantsPane").classList.remove("hidden");
-      document.getElementById("contactsPane").classList.add("hidden");
-    });
+    document.getElementById("tabContacts").addEventListener("click", () => activateSidebarTab("contacts"));
+    document.getElementById("tabVariants").addEventListener("click", () => activateSidebarTab("variants"));
+    document.getElementById("tabControls").addEventListener("click", () => activateSidebarTab("controls"));
 
     document.querySelectorAll(".chip-btn").forEach((chip) => {
       chip.addEventListener("click", () => {

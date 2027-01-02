@@ -2,6 +2,11 @@ contact_cutoff_A: 4.0
 covalent_cutoff_A: 2.1
 ignore_hydrogens: true
 ignore_waters: true
+sensitivity_cutoffs_A:
+  - 3.5
+  - 4.0
+  - 4.5
+  - 5.0
 core_contact_motifs:
   - core_role: catalytic_cys_covalent
     atom_pair: Cys:SG-C2

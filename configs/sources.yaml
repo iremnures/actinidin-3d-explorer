@@ -23,3 +23,9 @@ structures:
     ligand: E64
     role: ortholog_complex
     format: cif
+  - pdb_id: 9CKT
+    organism: Carica papaya (Papaya)
+    enzyme: Papain
+    ligand: E64
+    role: xray_papain_control
+    format: cif

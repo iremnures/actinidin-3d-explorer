@@ -1,0 +1,6 @@
+structure_id	pdb_id	chain	residue_label	atom_pair	record_source	has_covalent_record	record_distance_A	coord_distance_A	delta_A	within_0p02_A	enzyme
+1AEC:A	1AEC	A	CYS25	CYS:SG-E64:C2	PDB_LINK	True	1.8	1.802	0.002	True	Actinidin
+6YCF:A	6YCF	A	CYS26	CYS:SG-E64:C2	PDB_LINK	True	1.65	1.653	0.003	True	Bromelain
+6YCF:B	6YCF	B	CYS26	CYS:SG-E64:C2	PDB_LINK	True	1.67	1.669	-0.001	True	Bromelain
+9NAE:A	9NAE	A	CYS25	CYS:SG-E64:C2	mmCIF_struct_conn	True	1.801	1.801	0.0	True	Papain
+9CKT:A	9CKT	A	CYS25	CYS:SG-E64:C2	mmCIF_struct_conn	True	1.798	1.798	0.0	True	Papain

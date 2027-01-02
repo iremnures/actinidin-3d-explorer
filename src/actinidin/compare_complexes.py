@@ -102,7 +102,7 @@ def main():
     summaries = []
 
     for entry in sources["structures"]:
-        if not entry.get("ligand"):
+        if not entry.get("ligand") or entry.get("role") not in {"primary_complex", "ortholog_complex"}:
             continue
         file_path = Path("data/raw") / f"{entry['pdb_id']}.{entry['format']}"
         df, summary = extract_single_complex_contacts(

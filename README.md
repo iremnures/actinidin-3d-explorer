@@ -46,6 +46,13 @@ Two amino acid differences appear across the aligned 218-aa mature region (exact
 
 In published functional assays (Nieuwenhuizen et al., *Plant Physiology*, 2012), `P75Q`—despite lying far from the inhibitor—restored activity in the YellowA background, whereas active-site-proximal `S68G` alone did not.
 
+### 4. Structural Robustness Controls
+
+- **X-ray vs. MicroED (`9CKT:A` vs. `9NAE:A`, Papain):** `212` aligned Cα pairs (`100%` identity), Global Cα RMSD **0.202 Å**, Pocket Cα RMSD **0.196 Å**, Core 3-res RMSD **0.176 Å** (`Δ Cys:SG-C2 = -0.003 Å`).
+- **Intra-Crystal Control (`6YCF:B` vs. `6YCF:A`, Bromelain):** `215` aligned Cα pairs (`100%` identity), Global Cα RMSD **0.266 Å**, Pocket Cα RMSD **0.170 Å**, Core 3-res RMSD **0.105 Å** (`Δ Cys:SG-C2 = +0.016 Å`).
+- **Raw-Coordinate Threshold Sweep (`3.5–5.0 Å`):** All 5 complexes (`1AEC:A`, `6YCF:A/B`, `9NAE:A`, `9CKT:A`) preserve **3/3** conserved core motifs across `3.5, 4.0, 4.5, 5.0 Å` with monotonic contact counts and explicit separation of `no_contact` vs. `missing_atom`.
+- **Covalent Record Audit (`LINK` / `_struct_conn`):** All 5 complexes carry verified `CYS:SG–E64:C2` covalent records (`PDB_LINK` for `1AEC`, `6YCF:A/B`; `mmCIF_struct_conn` for `9NAE`, `9CKT`) matching 3D coordinates within `0.000–0.003 Å`.
+
 ## Scientific Notes & Scope Limits
 
 - **Covalent range vs. close contact:** `is_covalent_range` flags heavy-atom pairs within `2.1 Å`. Non-covalent pairs are labeled **close heavy-atom contacts** rather than confirmed hydrogen bonds, as donor-acceptor angles have not yet been audited in `v0.1`.
@@ -53,7 +60,7 @@ In published functional assays (Nieuwenhuizen et al., *Plant Physiology*, 2012),
 
 ## Quickstart
 
-- Run automated sanity checks (10 passed): `PYTHONPATH=src python -m pytest -q`
+- Run automated sanity checks (14 passed): `PYTHONPATH=src python -m pytest -q`
 - Rebuild `web/data/bundle.json` from validated tables: `PYTHONPATH=src python export_web_bundle.py`
 - Launch the interactive 3D explorer locally: `cd web && python -m http.server 8000` (open `http://127.0.0.1:8000`)
 
@@ -61,5 +68,5 @@ In published functional assays (Nieuwenhuizen et al., *Plant Physiology*, 2012),
 
 - [x] 3×3 conserved core E-64 contact comparison table (`core_e64_contacts.tsv`).
 - [x] Sequence-aligned Cα 3D superposition, 3-tier RMSD table (`superposition_rmsd.tsv`), and interactive **Compare 3D** mode.
-- [ ] Structural robustness checks: `9CKT` (X-ray papain) vs. `9NAE` (MicroED), `6YCF:A/B` intra-crystal control, and `3.5–5.0 Å` contact-threshold sensitivity sweeps from raw coordinates.
+- [x] Structural robustness checks: `9CKT` (X-ray papain) vs. `9NAE` (MicroED), `6YCF:A/B` intra-crystal control, `3.5–5.0 Å` raw-coordinate cutoff sweeps, and `LINK`/`_struct_conn` covalent audit (**Controls** tab).
 - [ ] Local `Gln75` contact network analysis (hypothesis-generating) and *A. chinensis* mapping-population statistics in R (`PMC3252086`).

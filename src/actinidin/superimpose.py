@@ -210,7 +210,10 @@ def build_superposition_table(
     contacts_df = pd.read_csv(contacts_path, sep="\t")
     core_df = pd.read_csv(core_contacts_path, sep="\t")
 
-    entries = [e for e in sources["structures"] if e.get("ligand")]
+    entries = [
+        e for e in sources["structures"]
+        if e.get("ligand") and e.get("role") in {"primary_complex", "ortholog_complex"}
+    ]
     ref_entry = next((e for e in entries if e["pdb_id"] == ref_pdb_id), None)
     if ref_entry is None:
         raise ValueError(f"Reference PDB '{ref_pdb_id}' not found among ligand-bound structures.")
