@@ -1,10 +1,27 @@
 # Kiwifruit Actinidin: 3D Explorer for Inhibitor Binding and Genetic Variants
 
-![Cys25–E‑64 contact in the Actinidin 3D Explorer](docs/screenshots/demo_1aec_cys25.png)
-
 An interactive, reproducible bioinformatics workflow and lightweight **3Dmol.js** web explorer (`v0.1` → `v1.0` in progress) that investigates:
 
 - **Live Web Explorer (GitHub Pages):** https://iremnures.github.io/actinidin-3d-explorer/web/
+
+## Interactive Explorer Showcase
+
+**1. Active-Site Contact Measurement (`1AEC` + `CYS 25`, 1.802 Å)**
+
+![Active-Site Contact Measurement: 1AEC + CYS 25 (1.802 Å)](docs/screenshots/demo_1aec_cys25.png)
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <strong>2. 3D Ortholog Superposition (<code>Compare 3D</code> — Kiwifruit, Pineapple &amp; Papaya + RMSD)</strong><br /><br />
+      <img src="docs/screenshots/demo_compare_3d.png" alt="3D Ortholog Superposition: Compare 3D mode with Kiwifruit, Pineapple, and Papaya RMSD" width="100%" />
+    </td>
+    <td width="50%" valign="top">
+      <strong>3. Structural Robustness &amp; Variant Mapping (<code>Controls</code> + <code>G68</code> / <code>Q75</code> Highlight)</strong><br /><br />
+      <img src="docs/screenshots/demo_controls_variants.png" alt="Structural Robustness and Variant Mapping: Controls tab with G68 and Q75 highlighted on 1AEC" width="100%" />
+    </td>
+  </tr>
+</table>
 
 1. **Conserved E-64 inhibitor binding geometry** across three experimental plant cysteine protease structures (**kiwifruit** `1AEC`, **pineapple** `6YCF`, and **papaya** `9NAE`).
 2. **Sequence-to-structure mapping of *ACT1A* genetic variants** (`S68G` vs. `P75Q`) between high-activity green kiwifruit (**Hayward**, `1AEC`) and low-activity yellow kiwifruit (**YellowA**, GenBank `GU201528`).
